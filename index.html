@@ -245,6 +245,7 @@
       background: #fafbfd;
       display: grid;
       gap: 10px;
+      min-width: 0;
     }
     .section-title {
       font-size: 12px;
@@ -255,23 +256,44 @@
 
     .form-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(0, 1fr));
       gap: 10px;
+      min-width: 0;
+    }
+    @media (max-width: 560px) {
+      .form-grid {
+        grid-template-columns: 1fr;
+      }
     }
     .plate-grid {
       display: grid;
-      grid-template-columns: 1.3fr 1fr 0.8fr 1.2fr;
+      grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) minmax(0, 0.8fr) minmax(0, 1.2fr);
       gap: 8px;
+      min-width: 0;
     }
-    label { display: grid; gap: 4px; font-size: 12px; font-weight: 600; color: var(--muted); }
+    label {
+      display: grid;
+      gap: 4px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
+      min-width: 0;
+    }
     input, select, textarea {
       width: 100%;
+      min-width: 0;
+      max-width: 100%;
       padding: 9px 10px;
       border-radius: 9px;
       border: 1px solid var(--border);
       background: var(--panel);
       color: var(--text);
       font-size: 14px;
+    }
+    input[type="date"], input[type="time"] {
+      display: block;
+      -webkit-appearance: none;
+      appearance: none;
     }
     .check-inline {
       display: flex;
@@ -282,7 +304,7 @@
       color: var(--text);
       cursor: pointer;
     }
-    .check-inline input { width: auto; }
+    .check-inline input { width: auto; flex: 0 0 auto; }
 
     .table-wrap { overflow-x: auto; }
     table { width: 100%; border-collapse: collapse; font-size: 13px; }
@@ -409,13 +431,12 @@
         <button type="button" class="btn btn-sm" data-action="close-visitor-modal">閉じる</button>
       </div>
 
+      <!-- ① お客様情報 -->
       <div class="form-section">
         <div class="section-title">お客様情報</div>
         <div class="form-grid">
           <label>来店日 <input type="date" id="visitorDate" required /></label>
           <label>来店時間 <input type="time" id="visitorTime" /></label>
-          <label>担当SC <select id="visitorSc"></select></label>
-          <label>担当サービススタッフ <select id="visitorServiceStaff"></select></label>
         </div>
         <div class="form-grid">
           <label>お客様名 <input type="text" id="visitorName" required placeholder="例：山田 太郎" /></label>
@@ -429,11 +450,19 @@
             </select>
           </label>
         </div>
+        <div class="form-grid">
+          <label>担当SC <select id="visitorSc"></select></label>
+          <label>担当サービススタッフ <select id="visitorServiceStaff"></select></label>
+        </div>
       </div>
 
+      <!-- ② 来店目的 -->
       <div class="form-section">
         <div class="section-title">来店目的</div>
         <div id="purposeChips" style="display:flex; flex-wrap:wrap; gap:6px;"></div>
+        <label id="purposeOtherWrap" hidden>その他内容（直接入力）
+          <input type="text" id="purposeOtherText" placeholder="例：書類受け取り / 相談" />
+        </label>
         <div id="maintenanceDetailWrap" class="form-grid" hidden>
           <label>点検種別
             <select id="maintenanceType">
@@ -455,14 +484,11 @@
             </select>
           </label>
         </div>
-        <label class="check-inline">
-          <input type="checkbox" id="appraisalCheck" />
-          査定実施（枠外チェック）
-        </label>
       </div>
 
+      <!-- ③ 来店車種 -->
       <div class="form-section">
-        <div class="section-title">来店車種・登録ナンバー</div>
+        <div class="section-title">来店車種</div>
         <div class="form-grid">
           <label>来店車種
             <select id="visitorVehicleSelect"></select>
@@ -509,6 +535,10 @@
         <label id="plateOfficeCustomWrap" hidden>支局（手入力）
           <input type="text" id="plateOfficeCustom" placeholder="例：金沢 / 品川" />
         </label>
+        <label class="check-inline">
+          <input type="checkbox" id="appraisalCheck" />
+          査定実施
+        </label>
       </div>
 
       <div id="appraisalFields" class="form-section" hidden>
@@ -520,12 +550,13 @@
         <div id="cpoStatusBox" style="font-size:13px; font-weight:700;"></div>
       </div>
 
+      <!-- ④ ステータス -->
       <div class="form-section">
-        <div class="section-title">現在の状態・外出・退店</div>
+        <div class="section-title">ステータス</div>
         <div class="form-grid">
-          <label>現在の状態
+          <label>ステータス
             <select id="visitorStatus">
-              <option value="">（ブランク：来店前）</option>
+              <option value="">選択してください</option>
               <option value="滞在中">滞在中</option>
               <option value="外出">外出</option>
               <option value="退店">退店</option>
@@ -631,6 +662,14 @@
       selectedPurposes: []
     };
 
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
     function loadJson(key, fallback) {
       try {
         const raw = localStorage.getItem(key);
@@ -708,6 +747,11 @@
         const p = btn.dataset.purpose;
         btn.classList.toggle('active', state.selectedPurposes.includes(p));
       });
+      const hasOther = state.selectedPurposes.includes('その他');
+      const otherWrap = document.getElementById('purposeOtherWrap');
+      otherWrap.hidden = !hasOther;
+      otherWrap.style.display = hasOther ? '' : 'none';
+
       const hasMaint = state.selectedPurposes.includes('点検');
       const maintWrap = document.getElementById('maintenanceDetailWrap');
       maintWrap.hidden = !hasMaint;
@@ -832,6 +876,7 @@
       document.getElementById('customerType').value = record?.customerType || '';
 
       state.selectedPurposes = Array.isArray(record?.purposes) ? [...record.purposes] : [];
+      document.getElementById('purposeOtherText').value = record?.purposeOtherText || '';
       renderPurposeChips();
       document.getElementById('maintenanceType').value = record?.maintenanceType || '';
       document.getElementById('maintenanceOtherType').value = record?.maintenanceOtherType || '';
@@ -895,6 +940,10 @@
           : '福井';
 
       const status = document.getElementById('visitorStatus').value;
+      const purposeOtherText = state.selectedPurposes.includes('その他')
+        ? document.getElementById('purposeOtherText').value.trim()
+        : '';
+
       const record = {
         id: state.editingId || `v_${Date.now()}`,
         date: document.getElementById('visitorDate').value,
@@ -904,6 +953,7 @@
         name: document.getElementById('visitorName').value.trim(),
         customerType: document.getElementById('customerType').value,
         purposes: [...state.selectedPurposes],
+        purposeOtherText,
         maintenanceType: document.getElementById('maintenanceType').value,
         maintenanceOtherType: document.getElementById('maintenanceOtherType').value,
         appraisalDone: document.getElementById('appraisalCheck').checked,
@@ -1001,6 +1051,9 @@
             const sub = r.maintenanceType === 'その他' && r.maintenanceOtherType ? `:${r.maintenanceOtherType}` : '';
             return `点検(${r.maintenanceType}${sub})`;
           }
+          if (p === 'その他' && r.purposeOtherText) {
+            return `その他(${r.purposeOtherText})`;
+          }
           return p;
         }).join('・');
 
@@ -1009,34 +1062,34 @@
             <div class="visitor-head">
               <div>
                 <div class="visitor-name">
-                  ${r.name || '名称未設定'}
-                  ${r.customerType ? `<span class="chip">${r.customerType}</span>` : ''}
+                  ${escapeHtml(r.name || '名称未設定')}
+                  ${r.customerType ? `<span class="chip">${escapeHtml(r.customerType)}</span>` : ''}
                   ${r.cpoEligible ? `<span class="badge-cpo">CPO基準クリア</span>` : ''}
                   ${r.status === '外出' ? `<span class="badge-outing">外出中</span>` : ''}
                 </div>
                 <div class="meta-row">
-                  <span>${r.date || ''} ${r.visitTime || ''}</span>
-                  <span>SC: ${r.sc || '-'}</span>
-                  <span>SV: ${r.serviceStaff || '-'}</span>
-                  <span>車種: ${r.vehicleLabel || '-'}</span>
-                  ${plate ? `<span>ナンバー: ${plate}</span>` : ''}
+                  <span>${escapeHtml(r.date || '')} ${escapeHtml(r.visitTime || '')}</span>
+                  <span>SC: ${escapeHtml(r.sc || '-')}</span>
+                  <span>SV: ${escapeHtml(r.serviceStaff || '-')}</span>
+                  <span>車種: ${escapeHtml(r.vehicleLabel || '-')}</span>
+                  ${plate ? `<span>ナンバー: ${escapeHtml(plate)}</span>` : ''}
                 </div>
               </div>
               <div style="display:flex; gap:6px; align-items:center;">
-                <select class="inline-status-select" data-id="${r.id}" style="width:auto; padding:5px 8px; font-size:12px;">
-                  <option value="" ${!r.status ? 'selected' : ''}>来店前</option>
+                <select class="inline-status-select" data-id="${escapeHtml(r.id)}" style="width:auto; padding:5px 8px; font-size:12px;">
+                  <option value="" ${!r.status ? 'selected' : ''}>選択してください</option>
                   <option value="滞在中" ${r.status === '滞在中' ? 'selected' : ''}>滞在中</option>
                   <option value="外出" ${r.status === '外出' ? 'selected' : ''}>外出</option>
                   <option value="退店" ${r.status === '退店' ? 'selected' : ''}>退店</option>
                 </select>
-                <button type="button" class="btn btn-sm" data-action="edit-visitor" data-id="${r.id}">編集</button>
+                <button type="button" class="btn btn-sm" data-action="edit-visitor" data-id="${escapeHtml(r.id)}">編集</button>
               </div>
             </div>
             <div class="meta-row">
-              ${purposesText ? `<span>目的: ${purposesText}</span>` : ''}
-              ${r.appraisalDone ? `<span>査定実施（${r.appraisalYear || ''} / ${r.appraisalMileage || ''}km）</span>` : ''}
-              ${outingText ? `<span>${outingText}</span>` : ''}
-              ${r.status === '退店' && r.checkoutTime ? `<span>退店時間: ${r.checkoutTime}</span>` : ''}
+              ${purposesText ? `<span>目的: ${escapeHtml(purposesText)}</span>` : ''}
+              ${r.appraisalDone ? `<span>査定実施（${escapeHtml(r.appraisalYear || '')} / ${escapeHtml(r.appraisalMileage || '')}km）</span>` : ''}
+              ${outingText ? `<span>${escapeHtml(outingText)}</span>` : ''}
+              ${r.status === '退店' && r.checkoutTime ? `<span>退店時間: ${escapeHtml(r.checkoutTime)}</span>` : ''}
             </div>
           </div>
         `;
@@ -1049,7 +1102,7 @@
         const body = list.map((name) => {
           const mine = rows.filter((r) => r[key] === name);
           const cpoCount = mine.filter((r) => r.cpoEligible).length;
-          return `<tr><td>${name}</td><td>${mine.length}</td><td>${cpoCount}</td></tr>`;
+          return `<tr><td>${escapeHtml(name)}</td><td>${mine.length}</td><td>${cpoCount}</td></tr>`;
         }).join('');
         return `<thead><tr><th>${title}</th><th>来店件数</th><th>CPO基準クリア</th></tr></thead><tbody>${body}</tbody>`;
       };
@@ -1064,14 +1117,14 @@
       ]);
       saveJson(STORAGE_KEYS.giftItems, items);
       document.getElementById('giftList').innerHTML = items.map(
-        (g) => `<div class="visitor-card"><strong>${g.name}</strong><span>在庫: ${g.stock}点</span></div>`
+        (g) => `<div class="visitor-card"><strong>${escapeHtml(g.name)}</strong><span>在庫: ${escapeHtml(g.stock)}点</span></div>`
       ).join('');
     }
 
     function renderBookings() {
       const bookings = loadJson(STORAGE_KEYS.vehicleBookings, []);
       document.getElementById('bookingList').innerHTML = bookings.length
-        ? bookings.map((b) => `<div class="visitor-card"><strong>${b.vehicle}</strong><span>${b.date} / 担当: ${b.staff}</span></div>`).join('')
+        ? bookings.map((b) => `<div class="visitor-card"><strong>${escapeHtml(b.vehicle)}</strong><span>${escapeHtml(b.date)} / 担当: ${escapeHtml(b.staff)}</span></div>`).join('')
         : '<div class="meta-row">予約はありません。</div>';
     }
 
