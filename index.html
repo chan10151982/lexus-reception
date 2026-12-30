@@ -179,24 +179,84 @@
       border-left: 4px solid #9aa4b2;
     }
 
-    .visitor-head {
+    .visitor-top {
       display: flex;
       justify-content: space-between;
-      align-items: flex-start;
-      gap: 8px;
+      align-items: center;
+      gap: 10px;
       flex-wrap: wrap;
     }
-    .visitor-name { font-size: 16px; font-weight: 700; }
+    .visitor-main-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      min-width: 0;
+    }
+    .visitor-time {
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--accent);
+      min-width: 50px;
+    }
+    .visitor-name {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text);
+    }
+    .visitor-actions {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    .visitor-summary-line {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      color: var(--text);
+    }
+    .summary-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 8px;
+      border-radius: 7px;
+      background: var(--surface);
+      font-weight: 600;
+    }
+    .summary-muted {
+      color: var(--muted);
+      font-size: 12px;
+    }
+    .visitor-detail-box {
+      border-top: 1px dashed var(--border);
+      padding-top: 8px;
+      display: grid;
+      gap: 5px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .caret-btn.is-open svg {
+      transform: rotate(180deg);
+    }
+    .caret-btn svg {
+      transition: transform 0.15s ease;
+    }
+
     .meta-row { display: flex; flex-wrap: wrap; gap: 6px; font-size: 12px; color: var(--muted); }
     .chip {
       display: inline-flex;
       align-items: center;
-      padding: 3px 9px;
+      padding: 2px 8px;
       border-radius: 999px;
-      font-size: 12px;
+      font-size: 11px;
       border: 1px solid var(--border);
       background: var(--surface);
       color: var(--text);
+      font-weight: 600;
       cursor: pointer;
     }
     .chip.active {
@@ -730,7 +790,8 @@
       const state = {
         editingId: null,
         selectedPurposes: [],
-        testDriveModels: ['']
+        testDriveModels: [''],
+        expandedIds: {}
       };
 
       function escapeHtml(str) {
@@ -1272,7 +1333,7 @@
             r.status === '退店' ? 'status-left' :
             r.status === '滞在中' ? 'status-stay' : '';
 
-          const plate = [r.plateOffice, r.plateClass, r.plateKana, r.plateNumber].filter(Boolean).join(' ');
+          const plateNumberOnly = r.plateNumber || '';
           const outingText = formatOutingText(r);
           const purposesText = (r.purposes || []).map((p) => {
             if (p === '点検' && r.maintenanceType) {
@@ -1288,25 +1349,34 @@
             return p;
           }).join('・');
 
+          const isExpanded = Boolean(state.expandedIds[r.id]);
+          const detailLines = [];
+          if (r.date) detailLines.push(`来店日: ${r.date}`);
+          if (r.appraisalDone) {
+            detailLines.push(
+              `査定: あり（${r.appraisalYear || '-'} / ${r.appraisalMileage || '-'}km / ${r.cpoLabel || '判定未実施'}）`
+            );
+          } else {
+            detailLines.push('査定: なし');
+          }
+          if (r.status === '外出') {
+            detailLines.push(`外出詳細: ${outingText || '未入力'}`);
+          }
+          if (r.status === '退店' && r.checkoutTime) {
+            detailLines.push(`退店時間: ${r.checkoutTime}`);
+          }
+
           return `
             <div class="visitor-card ${statusClass}">
-              <div class="visitor-head">
-                <div>
-                  <div class="visitor-name">
-                    ${escapeHtml(r.name || '名称未設定')}
-                    ${r.customerType ? `<span class="chip">${escapeHtml(r.customerType)}</span>` : ''}
-                    ${r.cpoEligible ? `<span class="badge-cpo">CPO基準クリア</span>` : ''}
-                    ${r.status === '外出' ? `<span class="badge-outing">外出中</span>` : ''}
-                  </div>
-                  <div class="meta-row">
-                    <span>${escapeHtml(r.date || '')} ${escapeHtml(r.visitTime || '')}</span>
-                    <span>SC: ${escapeHtml(r.sc || '-')}</span>
-                    <span>SV: ${escapeHtml(r.serviceStaff || '-')}</span>
-                    <span>車種: ${escapeHtml(r.vehicleLabel || '-')}</span>
-                    ${plate ? `<span>ナンバー: ${escapeHtml(plate)}</span>` : ''}
-                  </div>
+              <div class="visitor-top">
+                <div class="visitor-main-left">
+                  <span class="visitor-time">${escapeHtml(r.visitTime || '--:--')}</span>
+                  <span class="visitor-name">${escapeHtml(r.name || '名称未設定')}</span>
+                  ${r.customerType ? `<span class="chip">${escapeHtml(r.customerType)}</span>` : ''}
+                  ${r.cpoEligible ? `<span class="badge-cpo">CPO</span>` : ''}
+                  ${r.status === '外出' ? `<span class="badge-outing">外出中</span>` : ''}
                 </div>
-                <div style="display:flex; gap:6px; align-items:center;">
+                <div class="visitor-actions">
                   <select class="inline-status-select" data-id="${escapeHtml(r.id)}" style="width:auto; padding:5px 8px; font-size:12px;">
                     <option value="" ${!r.status ? 'selected' : ''}>選択してください</option>
                     <option value="滞在中" ${r.status === '滞在中' ? 'selected' : ''}>滞在中</option>
@@ -1314,13 +1384,22 @@
                     <option value="退店" ${r.status === '退店' ? 'selected' : ''}>退店</option>
                   </select>
                   <button type="button" class="btn btn-sm" data-action="edit-visitor" data-id="${escapeHtml(r.id)}">編集</button>
+                  <button type="button" class="btn btn-sm btn-icon caret-btn ${isExpanded ? 'is-open' : ''}" data-action="toggle-detail" data-id="${escapeHtml(r.id)}" aria-expanded="${isExpanded}" aria-label="詳細表示">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M6 9l6 6 6-6" />
+                    </svg>
+                  </button>
                 </div>
               </div>
-              <div class="meta-row">
-                ${purposesText ? `<span>目的: ${escapeHtml(purposesText)}</span>` : ''}
-                ${r.appraisalDone ? `<span>査定実施（${escapeHtml(r.appraisalYear || '')} / ${escapeHtml(r.appraisalMileage || '')}km）</span>` : ''}
-                ${outingText ? `<span>${escapeHtml(outingText)}</span>` : ''}
-                ${r.status === '退店' && r.checkoutTime ? `<span>退店時間: ${escapeHtml(r.checkoutTime)}</span>` : ''}
+              <div class="visitor-summary-line">
+                <span class="summary-item">${escapeHtml(r.vehicleLabel || '車種未設定')}</span>
+                <span class="summary-item">${escapeHtml(plateNumberOnly || 'No.未入力')}</span>
+                <span class="summary-muted">SC: ${escapeHtml(r.sc || '-')}</span>
+                <span class="summary-muted">SV: ${escapeHtml(r.serviceStaff || '-')}</span>
+                <span class="summary-muted">目的: ${escapeHtml(purposesText || '-')}</span>
+              </div>
+              <div class="visitor-detail-box" ${isExpanded ? '' : 'hidden'}>
+                ${detailLines.map((line) => `<div>${escapeHtml(line)}</div>`).join('')}
               </div>
             </div>
           `;
@@ -1436,6 +1515,11 @@
           state.testDriveModels.splice(idx, 1);
           if (!state.testDriveModels.length) state.testDriveModels = [''];
           renderTestDriveList();
+        }
+        if (act === 'toggle-detail') {
+          const id = actionBtn.dataset.id;
+          state.expandedIds[id] = !state.expandedIds[id];
+          renderVisitors();
         }
         if (act === 'export-csv') exportCsv();
         if (act === 'edit-visitor') {
