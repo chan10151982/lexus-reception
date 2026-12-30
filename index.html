@@ -65,6 +65,7 @@
       display: flex;
       gap: 6px;
       flex-wrap: wrap;
+      align-items: center;
     }
 
     .container {
@@ -76,6 +77,7 @@
     .btn {
       display: inline-flex;
       align-items: center;
+      justify-content: center;
       gap: 6px;
       border: 1px solid var(--border);
       background: var(--panel);
@@ -98,6 +100,11 @@
       background: #fff5f5;
     }
     .btn-sm { padding: 5px 9px; font-size: 12px; }
+    .btn-icon {
+      padding: 5px 8px;
+      min-width: 32px;
+      min-height: 30px;
+    }
 
     .portal-grid {
       display: grid;
@@ -197,6 +204,48 @@
       color: #fff;
       border-color: var(--accent);
       font-weight: 600;
+    }
+    .master-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 6px 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      border: 1px solid var(--border);
+      background: var(--panel);
+      color: var(--text);
+    }
+    .master-chip button {
+      border: none;
+      background: #f3e1e1;
+      color: var(--danger);
+      border-radius: 50%;
+      width: 20px;
+      height: 20px;
+      font-size: 13px;
+      line-height: 1;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      padding: 0;
+    }
+    .master-add-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+    .master-add-row input {
+      flex: 1 1 auto;
+    }
+    .master-add-row button {
+      flex: 0 0 auto;
+    }
+    .master-chips-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
     }
     .badge-cpo {
       background: var(--ok-bg);
@@ -322,6 +371,12 @@
     </div>
     <div class="topbar-actions">
       <button type="button" class="btn btn-sm" data-view="home">ホーム</button>
+      <button type="button" class="btn btn-sm btn-icon" data-action="open-master-modal" title="マスタ設定" aria-label="マスタ設定">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="3" />
+          <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
+        </svg>
+      </button>
       <button type="button" class="btn btn-sm" data-action="export-csv">CSV出力</button>
     </div>
   </header>
@@ -424,6 +479,7 @@
     </section>
   </main>
 
+  <!-- 来店受付モーダル -->
   <div id="visitorModalBackdrop" class="modal-backdrop" hidden>
     <form id="visitorForm" class="modal">
       <div class="toolbar" style="margin:0;">
@@ -589,32 +645,11 @@
           </label>
 
           <label id="serviceLoanerWrap" hidden>サービス代車
-            <select id="serviceLoanerModel">
-              <option value="">選択してください</option>
-              <option value="CT">CT</option>
-              <option value="UX">UX</option>
-              <option value="ES">ES</option>
-              <option value="HS">HS</option>
-              <option value="NX">NX</option>
-              <option value="RX">RX</option>
-              <option value="IS">IS</option>
-            </select>
+            <select id="serviceLoanerModel"></select>
           </label>
 
           <label id="demoLoanerWrap" hidden>試乗車
-            <select id="demoLoanerModel">
-              <option value="">選択してください</option>
-              <option value="NX">NX</option>
-              <option value="RX">RX</option>
-              <option value="UX">UX</option>
-              <option value="LBX">LBX</option>
-              <option value="LS">LS</option>
-              <option value="ES">ES</option>
-              <option value="IS">IS</option>
-              <option value="LX">LX</option>
-              <option value="GX">GX</option>
-              <option value="LM">LM</option>
-            </select>
+            <select id="demoLoanerModel"></select>
           </label>
 
           <label id="rentalLoanerWrap" hidden>レンタカー車種（手入力）
@@ -633,6 +668,17 @@
     </form>
   </div>
 
+  <!-- マスタ設定モーダル -->
+  <div id="masterModalBackdrop" class="modal-backdrop" hidden>
+    <div class="modal">
+      <div class="toolbar" style="margin:0;">
+        <strong>マスタ設定（追加・削除）</strong>
+        <button type="button" class="btn btn-sm" data-action="close-master-modal">閉じる</button>
+      </div>
+      <div id="masterSections" style="display:grid; gap:12px;"></div>
+    </div>
+  </div>
+
   <script>
     const STORAGE_KEYS = {
       data: 'data_v1',
@@ -643,18 +689,31 @@
       vehicleBookings: 'vehicle_bookings_v1'
     };
 
-    const SC_STAFF = [
-      '海岸', '杉本', '渡邊', '宮田', '高田', '戸田',
-      '大竹', '清水', '恩地', '西正', '木下', '河合'
+    const DEFAULT_MASTER = {
+      scStaff: [
+        '海岸', '杉本', '渡邊', '宮田', '高田', '戸田',
+        '大竹', '清水', '恩地', '西正', '木下', '河合'
+      ],
+      serviceStaff: [
+        '鳥山', '林', '高島', '高棹', '宇野', '兄父', '高山', '吉田', '生田'
+      ],
+      lexusModels: [
+        'UX', 'NX', 'RX', 'RZ', 'LBX', 'LX', 'GX', 'LM',
+        'ES', 'IS', 'LS', 'LC', 'RC',
+        'CT（生産終了）', 'HS（生産終了）', 'GS（生産終了）', 'SC（生産終了）', 'LFA（生産終了）'
+      ],
+      serviceLoanerModels: ['CT', 'UX', 'ES', 'HS', 'NX', 'RX', 'IS'],
+      demoLoanerModels: ['NX', 'RX', 'UX', 'LBX', 'LS', 'ES', 'IS', 'LX', 'GX', 'LM']
+    };
+
+    const MASTER_META = [
+      { key: 'scStaff', label: '担当SC', placeholder: '例：山田' },
+      { key: 'serviceStaff', label: '担当サービススタッフ', placeholder: '例：佐藤' },
+      { key: 'lexusModels', label: '来店車種（レクサス）', placeholder: '例：UX300e' },
+      { key: 'serviceLoanerModels', label: 'サービス代車', placeholder: '例：LBX' },
+      { key: 'demoLoanerModels', label: '試乗車', placeholder: '例：RZ' }
     ];
-    const SERVICE_STAFF = [
-      '鳥山', '林', '高島', '高棹', '宇野', '兄父', '高山', '吉田', '生田'
-    ];
-    const LEXUS_MODELS = [
-      'UX', 'NX', 'RX', 'RZ', 'LBX', 'LX', 'GX', 'LM',
-      'ES', 'IS', 'LS', 'LC', 'RC',
-      'CT（生産終了）', 'HS（生産終了）', 'GS（生産終了）', 'SC（生産終了）', 'LFA（生産終了）'
-    ];
+
     const PURPOSES = ['点検', '商談', '納車', 'ラウンジ利用', 'その他'];
 
     const state = {
@@ -683,12 +742,20 @@
     }
 
     function ensureMaster() {
-      const existing = loadJson(STORAGE_KEYS.master, null);
-      const master = {
-        scStaff: SC_STAFF,
-        serviceStaff: SERVICE_STAFF
-      };
-      if (!existing) saveJson(STORAGE_KEYS.master, master);
+      const existing = loadJson(STORAGE_KEYS.master, null) || {};
+      let changed = false;
+      const master = {};
+      Object.keys(DEFAULT_MASTER).forEach((k) => {
+        if (Array.isArray(existing[k])) {
+          master[k] = existing[k];
+        } else {
+          master[k] = [...DEFAULT_MASTER[k]];
+          changed = true;
+        }
+      });
+      if (changed || !localStorage.getItem(STORAGE_KEYS.master)) {
+        saveJson(STORAGE_KEYS.master, master);
+      }
       return master;
     }
 
@@ -697,24 +764,30 @@
       const fill = (id, list, includeAll, allLabel) => {
         const el = document.getElementById(id);
         if (!el) return;
+        const prev = el.value;
         const head = includeAll ? `<option value="">${allLabel}</option>` : '<option value="">選択してください</option>';
-        el.innerHTML = head + list.map((v) => `<option value="${v}">${v}</option>`).join('');
+        el.innerHTML = head + list.map((v) => `<option value="${escapeHtml(v)}">${escapeHtml(v)}</option>`).join('');
+        if (prev && list.includes(prev)) el.value = prev;
       };
       fill('visitorSc', master.scStaff, false);
       fill('visitorServiceStaff', master.serviceStaff, false);
       fill('filterSc', master.scStaff, true, '全SC');
       fill('filterServiceStaff', master.serviceStaff, true, '全サービススタッフ');
+      fill('serviceLoanerModel', master.serviceLoanerModels, false);
+      fill('demoLoanerModel', master.demoLoanerModels, false);
 
       const vSel = document.getElementById('visitorVehicleSelect');
       if (vSel) {
+        const prev = vSel.value;
         vSel.innerHTML =
           '<option value="">選択してください</option>' +
-          LEXUS_MODELS.map((m) => `<option value="LEXUS:${m}">${m}</option>`).join('') +
+          master.lexusModels.map((m) => `<option value="LEXUS:${escapeHtml(m)}">${escapeHtml(m)}</option>`).join('') +
           '<option value="OTHER">その他</option>';
+        if (prev) vSel.value = prev;
       }
 
       const yearSel = document.getElementById('appraisalYear');
-      if (yearSel) {
+      if (yearSel && !yearSel.options.length) {
         const opts = ['<option value="">選択してください</option>'];
         for (let y = 2026; y >= 1989; y--) {
           let era = '';
@@ -726,11 +799,71 @@
       }
 
       const chipWrap = document.getElementById('purposeChips');
-      if (chipWrap) {
+      if (chipWrap && !chipWrap.children.length) {
         chipWrap.innerHTML = PURPOSES.map(
           (p) => `<button type="button" class="chip" data-purpose="${p}">${p}</button>`
         ).join('');
       }
+    }
+
+    function renderMasterModal() {
+      const master = ensureMaster();
+      const wrap = document.getElementById('masterSections');
+      wrap.innerHTML = MASTER_META.map((meta) => {
+        const list = master[meta.key] || [];
+        const chips = list.length
+          ? list.map((item, idx) => `
+              <span class="master-chip">
+                <span>${escapeHtml(item)}</span>
+                <button type="button" data-action="delete-master-item" data-key="${meta.key}" data-index="${idx}" aria-label="${escapeHtml(item)}を削除">×</button>
+              </span>
+            `).join('')
+          : '<span class="meta-row">登録項目がありません</span>';
+        return `
+          <div class="form-section">
+            <div class="section-title">${meta.label}（${list.length}件）</div>
+            <div class="master-add-row">
+              <input type="text" id="masterInput_${meta.key}" placeholder="${meta.placeholder}" />
+              <button type="button" class="btn btn-primary btn-sm" data-action="add-master-item" data-key="${meta.key}">追加</button>
+            </div>
+            <div class="master-chips-wrap">${chips}</div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function openMasterModal() {
+      renderMasterModal();
+      document.getElementById('masterModalBackdrop').hidden = false;
+    }
+
+    function closeMasterModal() {
+      document.getElementById('masterModalBackdrop').hidden = true;
+    }
+
+    function addMasterItem(key) {
+      const input = document.getElementById(`masterInput_${key}`);
+      if (!input) return;
+      const val = input.value.trim();
+      if (!val) return;
+      const master = ensureMaster();
+      if (!master[key].includes(val)) {
+        master[key].push(val);
+        saveJson(STORAGE_KEYS.master, master);
+        initSelects();
+        renderSummary();
+      }
+      renderMasterModal();
+    }
+
+    function deleteMasterItem(key, index) {
+      const master = ensureMaster();
+      if (!Array.isArray(master[key])) return;
+      master[key].splice(index, 1);
+      saveJson(STORAGE_KEYS.master, master);
+      initSelects();
+      renderSummary();
+      renderMasterModal();
     }
 
     function nowTimeHHMM() {
@@ -864,14 +997,15 @@
     }
 
     function openVisitorModal(record = null) {
+      const master = ensureMaster();
       state.editingId = record ? record.id : null;
       document.getElementById('visitorModalTitle').textContent = record ? '受付編集' : '新規受付';
       document.getElementById('deleteVisitorBtn').hidden = !record;
 
       document.getElementById('visitorDate').value = record?.date || document.getElementById('filterDate').value || todayYYYYMMDD();
       document.getElementById('visitorTime').value = record?.visitTime || '';
-      document.getElementById('visitorSc').value = record?.sc || SC_STAFF[0];
-      document.getElementById('visitorServiceStaff').value = record?.serviceStaff || SERVICE_STAFF[0];
+      document.getElementById('visitorSc').value = record?.sc || master.scStaff[0] || '';
+      document.getElementById('visitorServiceStaff').value = record?.serviceStaff || master.serviceStaff[0] || '';
       document.getElementById('visitorName').value = record?.name || '';
       document.getElementById('customerType').value = record?.customerType || '';
 
@@ -1104,6 +1238,7 @@
     }
 
     function renderSummary() {
+      const master = ensureMaster();
       const rows = loadJson(STORAGE_KEYS.data, []);
       const buildTable = (title, list, key) => {
         const body = list.map((name) => {
@@ -1113,8 +1248,8 @@
         }).join('');
         return `<thead><tr><th>${title}</th><th>来店件数</th><th>CPO基準クリア</th></tr></thead><tbody>${body}</tbody>`;
       };
-      document.getElementById('scSummaryTable').innerHTML = buildTable('担当SC', SC_STAFF, 'sc');
-      document.getElementById('staffSummaryTable').innerHTML = buildTable('担当サービススタッフ', SERVICE_STAFF, 'serviceStaff');
+      document.getElementById('scSummaryTable').innerHTML = buildTable('担当SC', master.scStaff, 'sc');
+      document.getElementById('staffSummaryTable').innerHTML = buildTable('担当サービススタッフ', master.serviceStaff, 'serviceStaff');
     }
 
     function renderGifts() {
@@ -1191,6 +1326,10 @@
       const act = actionBtn.dataset.action;
       if (act === 'open-visitor-modal') openVisitorModal(null);
       if (act === 'close-visitor-modal') closeVisitorModal();
+      if (act === 'open-master-modal') openMasterModal();
+      if (act === 'close-master-modal') closeMasterModal();
+      if (act === 'add-master-item') addMasterItem(actionBtn.dataset.key);
+      if (act === 'delete-master-item') deleteMasterItem(actionBtn.dataset.key, Number(actionBtn.dataset.index));
       if (act === 'export-csv') exportCsv();
       if (act === 'edit-visitor') {
         const rows = loadJson(STORAGE_KEYS.data, []);
@@ -1198,12 +1337,13 @@
         if (rec) openVisitorModal(rec);
       }
       if (act === 'add-booking-sample') {
+        const master = ensureMaster();
         const bookings = loadJson(STORAGE_KEYS.vehicleBookings, []);
         bookings.unshift({
           id: `b_${Date.now()}`,
           vehicle: '積載車',
           date: todayYYYYMMDD(),
-          staff: SC_STAFF[0]
+          staff: master.scStaff[0] || ''
         });
         saveJson(STORAGE_KEYS.vehicleBookings, bookings);
         renderBookings();
