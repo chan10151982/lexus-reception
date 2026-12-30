@@ -997,15 +997,14 @@
     }
 
     function openVisitorModal(record = null) {
-      const master = ensureMaster();
       state.editingId = record ? record.id : null;
       document.getElementById('visitorModalTitle').textContent = record ? '受付編集' : '新規受付';
       document.getElementById('deleteVisitorBtn').hidden = !record;
 
       document.getElementById('visitorDate').value = record?.date || document.getElementById('filterDate').value || todayYYYYMMDD();
       document.getElementById('visitorTime').value = record?.visitTime || '';
-      document.getElementById('visitorSc').value = record?.sc || master.scStaff[0] || '';
-      document.getElementById('visitorServiceStaff').value = record?.serviceStaff || master.serviceStaff[0] || '';
+      document.getElementById('visitorSc').value = record?.sc || '';
+      document.getElementById('visitorServiceStaff').value = record?.serviceStaff || '';
       document.getElementById('visitorName').value = record?.name || '';
       document.getElementById('customerType').value = record?.customerType || '';
 
