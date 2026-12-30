@@ -231,15 +231,15 @@
       cursor: pointer;
       padding: 0;
     }
-    .master-add-row {
+    .master-add-row, .test-drive-row {
       display: flex;
       gap: 8px;
       align-items: center;
     }
-    .master-add-row input {
+    .master-add-row input, .test-drive-row select {
       flex: 1 1 auto;
     }
-    .master-add-row button {
+    .master-add-row button, .test-drive-row button {
       flex: 0 0 auto;
     }
     .master-chips-wrap {
@@ -516,6 +516,16 @@
       <div class="form-section">
         <div class="section-title">来店目的</div>
         <div id="purposeChips" style="display:flex; flex-wrap:wrap; gap:6px;"></div>
+
+        <!-- 試乗選択時の複数台入力エリア -->
+        <div id="testDriveWrap" style="display:grid; gap:8px;" hidden>
+          <div style="font-size:12px; font-weight:600; color:var(--muted);">試乗車</div>
+          <div id="testDriveList" style="display:grid; gap:8px;"></div>
+          <div>
+            <button type="button" class="btn btn-sm" data-action="add-test-drive">＋ 試乗車を追加</button>
+          </div>
+        </div>
+
         <label id="purposeOtherWrap" hidden>その他内容（直接入力）
           <input type="text" id="purposeOtherText" placeholder="例：書類受け取り / 相談" />
         </label>
@@ -714,11 +724,12 @@
       { key: 'demoLoanerModels', label: '試乗車', placeholder: '例：RZ' }
     ];
 
-    const PURPOSES = ['点検', '商談', '納車', 'ラウンジ利用', 'その他'];
+    const PURPOSES = ['点検', '商談', '試乗', '納車', 'ラウンジ利用', 'その他'];
 
     const state = {
       editingId: null,
-      selectedPurposes: []
+      selectedPurposes: [],
+      testDriveModels: ['']
     };
 
     function escapeHtml(str) {
@@ -804,6 +815,31 @@
           (p) => `<button type="button" class="chip" data-purpose="${p}">${p}</button>`
         ).join('');
       }
+
+      renderTestDriveList();
+    }
+
+    function renderTestDriveList() {
+      const listEl = document.getElementById('testDriveList');
+      if (!listEl) return;
+      const master = ensureMaster();
+      const models = master.demoLoanerModels || [];
+      if (!state.testDriveModels.length) state.testDriveModels = [''];
+
+      listEl.innerHTML = state.testDriveModels.map((val, idx) => {
+        const options = ['<option value="">選択してください</option>']
+          .concat(models.map((m) => `<option value="${escapeHtml(m)}" ${val === m ? 'selected' : ''}>${escapeHtml(m)}</option>`))
+          .join('');
+        const removeBtn = state.testDriveModels.length > 1
+          ? `<button type="button" class="btn btn-danger btn-sm" data-action="remove-test-drive" data-index="${idx}">削除</button>`
+          : '';
+        return `
+          <div class="test-drive-row">
+            <select class="test-drive-select" data-index="${idx}" aria-label="試乗車${idx + 1}台目">${options}</select>
+            ${removeBtn}
+          </div>
+        `;
+      }).join('');
     }
 
     function renderMasterModal() {
@@ -880,6 +916,12 @@
         const p = btn.dataset.purpose;
         btn.classList.toggle('active', state.selectedPurposes.includes(p));
       });
+      const hasTestDrive = state.selectedPurposes.includes('試乗');
+      const tdWrap = document.getElementById('testDriveWrap');
+      tdWrap.hidden = !hasTestDrive;
+      tdWrap.style.display = hasTestDrive ? 'grid' : 'none';
+      if (hasTestDrive) renderTestDriveList();
+
       const hasOther = state.selectedPurposes.includes('その他');
       const otherWrap = document.getElementById('purposeOtherWrap');
       otherWrap.hidden = !hasOther;
@@ -972,417 +1014,4 @@
       const isLeft = status === '退店';
       checkoutWrap.hidden = !isLeft;
       checkoutWrap.style.display = isLeft ? '' : 'none';
-      if (isLeft && autoFillCheckout && !checkoutInput.value) {
-        checkoutInput.value = nowTimeHHMM();
-      }
-      syncOutingLoanerUi();
-    }
-
-    function syncOutingLoanerUi() {
-      const method = document.getElementById('outingMethod').value;
-      const loanerTypeWrap = document.getElementById('loanerTypeWrap');
-      const showLoaner = method === '代車';
-      loanerTypeWrap.hidden = !showLoaner;
-      loanerTypeWrap.style.display = showLoaner ? '' : 'none';
-
-      const lType = showLoaner ? document.getElementById('loanerType').value : '';
-      const toggle = (id, cond) => {
-        const el = document.getElementById(id);
-        el.hidden = !cond;
-        el.style.display = cond ? '' : 'none';
-      };
-      toggle('serviceLoanerWrap', lType === 'サービス代車');
-      toggle('demoLoanerWrap', lType === '試乗車');
-      toggle('rentalLoanerWrap', lType === 'レンタカー');
-    }
-
-    function openVisitorModal(record = null) {
-      state.editingId = record ? record.id : null;
-      document.getElementById('visitorModalTitle').textContent = record ? '受付編集' : '新規受付';
-      document.getElementById('deleteVisitorBtn').hidden = !record;
-
-      document.getElementById('visitorDate').value = record?.date || document.getElementById('filterDate').value || todayYYYYMMDD();
-      document.getElementById('visitorTime').value = record?.visitTime || '';
-      document.getElementById('visitorSc').value = record?.sc || '';
-      document.getElementById('visitorServiceStaff').value = record?.serviceStaff || '';
-      document.getElementById('visitorName').value = record?.name || '';
-      document.getElementById('customerType').value = record?.customerType || '';
-
-      state.selectedPurposes = Array.isArray(record?.purposes) ? [...record.purposes] : [];
-      document.getElementById('purposeOtherText').value = record?.purposeOtherText || '';
-      renderPurposeChips();
-      document.getElementById('maintenanceType').value = record?.maintenanceType || '';
-      document.getElementById('maintenanceOtherType').value = record?.maintenanceOtherType || '';
-      syncMaintenanceOtherUi();
-
-      document.getElementById('appraisalCheck').checked = Boolean(record?.appraisalDone);
-
-      document.getElementById('visitorVehicleSelect').value = record?.vehicleKey || '';
-      document.getElementById('manualMaker').value = record?.manualMaker || '';
-      document.getElementById('manualModel').value = record?.manualModel || '';
-      syncVehicleUi();
-
-      const office = record?.plateOffice || '福井';
-      if (office === '福井') {
-        document.getElementById('plateOfficeSelect').value = '福井';
-        document.getElementById('plateOfficeCustom').value = '';
-      } else {
-        document.getElementById('plateOfficeSelect').value = 'OTHER';
-        document.getElementById('plateOfficeCustom').value = office;
-      }
-      syncPlateOfficeUi();
-      document.getElementById('plateClass').value = record?.plateClass || '';
-      document.getElementById('plateKana').value = record?.plateKana || '';
-      document.getElementById('plateNumber').value = record?.plateNumber || '';
-
-      document.getElementById('appraisalYear').value = record?.appraisalYear || '';
-      document.getElementById('appraisalMileage').value = record?.appraisalMileage || '';
-      evaluateCpo();
-
-      document.getElementById('visitorStatus').value = record?.status || '';
-      document.getElementById('checkoutTime').value = record?.checkoutTime || '';
-      document.getElementById('outingMethod').value = record?.outingMethod || '';
-      document.getElementById('returnDate').value = record?.returnDate || '';
-      document.getElementById('returnTime').value = record?.returnTime || '';
-      document.getElementById('loanerType').value = record?.loanerType || '';
-      document.getElementById('serviceLoanerModel').value = record?.serviceLoanerModel || '';
-      document.getElementById('demoLoanerModel').value = record?.demoLoanerModel || '';
-      document.getElementById('rentalLoanerModel').value = record?.rentalLoanerModel || '';
-      syncStatusUi(false);
-
-      document.getElementById('visitorModalBackdrop').hidden = false;
-    }
-
-    function closeVisitorModal() {
-      document.getElementById('visitorModalBackdrop').hidden = true;
-      state.editingId = null;
-    }
-
-    function saveVisitor(e) {
-      e.preventDefault();
-      const cpo = evaluateCpo();
-      const vehicleKey = document.getElementById('visitorVehicleSelect').value;
-      const vehicleLabel =
-        vehicleKey === 'OTHER'
-          ? `${document.getElementById('manualMaker').value} ${document.getElementById('manualModel').value}`.trim()
-          : vehicleKey.replace(/^LEXUS:/, '');
-
-      const plateOffice =
-        document.getElementById('plateOfficeSelect').value === 'OTHER'
-          ? document.getElementById('plateOfficeCustom').value.trim() || 'その他'
-          : '福井';
-
-      const status = document.getElementById('visitorStatus').value;
-      const purposeOtherText = state.selectedPurposes.includes('その他')
-        ? document.getElementById('purposeOtherText').value.trim()
-        : '';
-
-      const record = {
-        id: state.editingId || `v_${Date.now()}`,
-        date: document.getElementById('visitorDate').value,
-        visitTime: document.getElementById('visitorTime').value,
-        sc: document.getElementById('visitorSc').value,
-        serviceStaff: document.getElementById('visitorServiceStaff').value,
-        name: document.getElementById('visitorName').value.trim(),
-        customerType: document.getElementById('customerType').value,
-        purposes: [...state.selectedPurposes],
-        purposeOtherText,
-        maintenanceType: document.getElementById('maintenanceType').value,
-        maintenanceOtherType: document.getElementById('maintenanceOtherType').value,
-        appraisalDone: document.getElementById('appraisalCheck').checked,
-        vehicleKey,
-        vehicleLabel,
-        manualMaker: document.getElementById('manualMaker').value,
-        manualModel: document.getElementById('manualModel').value.trim(),
-        plateOffice,
-        plateClass: document.getElementById('plateClass').value.trim(),
-        plateKana: document.getElementById('plateKana').value.trim(),
-        plateNumber: document.getElementById('plateNumber').value.trim(),
-        appraisalYear: document.getElementById('appraisalYear').value,
-        appraisalMileage: document.getElementById('appraisalMileage').value.trim(),
-        cpoEligible: cpo.eligible,
-        cpoLabel: cpo.label,
-        status,
-        checkoutTime: status === '退店' ? document.getElementById('checkoutTime').value || nowTimeHHMM() : '',
-        outingMethod: status === '外出' ? document.getElementById('outingMethod').value : '',
-        returnDate: status === '外出' ? document.getElementById('returnDate').value : '',
-        returnTime: status === '外出' ? document.getElementById('returnTime').value : '',
-        loanerType: status === '外出' ? document.getElementById('loanerType').value : '',
-        serviceLoanerModel: status === '外出' ? document.getElementById('serviceLoanerModel').value : '',
-        demoLoanerModel: status === '外出' ? document.getElementById('demoLoanerModel').value : '',
-        rentalLoanerModel: status === '外出' ? document.getElementById('rentalLoanerModel').value.trim() : ''
-      };
-
-      const rows = loadJson(STORAGE_KEYS.data, []);
-      const idx = rows.findIndex((r) => r.id === record.id);
-      if (idx >= 0) rows[idx] = record;
-      else rows.unshift(record);
-      saveJson(STORAGE_KEYS.data, rows);
-      closeVisitorModal();
-      renderAll();
-    }
-
-    function updateStatusInline(id, newStatus) {
-      const rows = loadJson(STORAGE_KEYS.data, []);
-      const r = rows.find((x) => x.id === id);
-      if (!r) return;
-      r.status = newStatus;
-      if (newStatus === '退店' && !r.checkoutTime) {
-        r.checkoutTime = nowTimeHHMM();
-      }
-      saveJson(STORAGE_KEYS.data, rows);
-      renderAll();
-    }
-
-    function formatOutingText(r) {
-      if (r.status !== '外出') return '';
-      const parts = [r.outingMethod || '外出'];
-      if (r.outingMethod === '代車') {
-        const model =
-          r.loanerType === 'サービス代車' ? r.serviceLoanerModel :
-          r.loanerType === '試乗車' ? r.demoLoanerModel :
-          r.rentalLoanerModel;
-        parts.push(`${r.loanerType || ''}${model ? `（${model}）` : ''}`);
-      }
-      if (r.returnDate || r.returnTime) {
-        parts.push(`戻り予定: ${r.returnDate || ''} ${r.returnTime || ''}`.trim());
-      }
-      return parts.join(' / ');
-    }
-
-    function renderVisitors() {
-      const rows = loadJson(STORAGE_KEYS.data, []);
-      const fDate = document.getElementById('filterDate').value;
-      const fSc = document.getElementById('filterSc').value;
-      const fStaff = document.getElementById('filterServiceStaff').value;
-      const fStatus = document.getElementById('filterStatus').value;
-
-      const filtered = rows.filter((r) => {
-        if (fDate && r.date !== fDate) return false;
-        if (fSc && r.sc !== fSc) return false;
-        if (fStaff && r.serviceStaff !== fStaff) return false;
-        if (fStatus !== '' && (r.status || '') !== fStatus) return false;
-        return true;
-      }).sort((a, b) => {
-        const dateA = a.date || '9999-12-31';
-        const dateB = b.date || '9999-12-31';
-        if (dateA !== dateB) return dateA.localeCompare(dateB);
-        const timeA = a.visitTime || '99:99';
-        const timeB = b.visitTime || '99:99';
-        return timeA.localeCompare(timeB);
-      });
-
-      const listEl = document.getElementById('visitorList');
-      if (!filtered.length) {
-        listEl.innerHTML = '<div class="panel">該当する来店データがありません。</div>';
-        return;
-      }
-
-      listEl.innerHTML = filtered.map((r) => {
-        const statusClass =
-          r.status === '外出' ? 'status-outing' :
-          r.status === '退店' ? 'status-left' :
-          r.status === '滞在中' ? 'status-stay' : '';
-
-        const plate = [r.plateOffice, r.plateClass, r.plateKana, r.plateNumber].filter(Boolean).join(' ');
-        const outingText = formatOutingText(r);
-        const purposesText = (r.purposes || []).map((p) => {
-          if (p === '点検' && r.maintenanceType) {
-            const sub = r.maintenanceType === 'その他' && r.maintenanceOtherType ? `:${r.maintenanceOtherType}` : '';
-            return `点検(${r.maintenanceType}${sub})`;
-          }
-          if (p === 'その他' && r.purposeOtherText) {
-            return `その他(${r.purposeOtherText})`;
-          }
-          return p;
-        }).join('・');
-
-        return `
-          <div class="visitor-card ${statusClass}">
-            <div class="visitor-head">
-              <div>
-                <div class="visitor-name">
-                  ${escapeHtml(r.name || '名称未設定')}
-                  ${r.customerType ? `<span class="chip">${escapeHtml(r.customerType)}</span>` : ''}
-                  ${r.cpoEligible ? `<span class="badge-cpo">CPO基準クリア</span>` : ''}
-                  ${r.status === '外出' ? `<span class="badge-outing">外出中</span>` : ''}
-                </div>
-                <div class="meta-row">
-                  <span>${escapeHtml(r.date || '')} ${escapeHtml(r.visitTime || '')}</span>
-                  <span>SC: ${escapeHtml(r.sc || '-')}</span>
-                  <span>SV: ${escapeHtml(r.serviceStaff || '-')}</span>
-                  <span>車種: ${escapeHtml(r.vehicleLabel || '-')}</span>
-                  ${plate ? `<span>ナンバー: ${escapeHtml(plate)}</span>` : ''}
-                </div>
-              </div>
-              <div style="display:flex; gap:6px; align-items:center;">
-                <select class="inline-status-select" data-id="${escapeHtml(r.id)}" style="width:auto; padding:5px 8px; font-size:12px;">
-                  <option value="" ${!r.status ? 'selected' : ''}>選択してください</option>
-                  <option value="滞在中" ${r.status === '滞在中' ? 'selected' : ''}>滞在中</option>
-                  <option value="外出" ${r.status === '外出' ? 'selected' : ''}>外出</option>
-                  <option value="退店" ${r.status === '退店' ? 'selected' : ''}>退店</option>
-                </select>
-                <button type="button" class="btn btn-sm" data-action="edit-visitor" data-id="${escapeHtml(r.id)}">編集</button>
-              </div>
-            </div>
-            <div class="meta-row">
-              ${purposesText ? `<span>目的: ${escapeHtml(purposesText)}</span>` : ''}
-              ${r.appraisalDone ? `<span>査定実施（${escapeHtml(r.appraisalYear || '')} / ${escapeHtml(r.appraisalMileage || '')}km）</span>` : ''}
-              ${outingText ? `<span>${escapeHtml(outingText)}</span>` : ''}
-              ${r.status === '退店' && r.checkoutTime ? `<span>退店時間: ${escapeHtml(r.checkoutTime)}</span>` : ''}
-            </div>
-          </div>
-        `;
-      }).join('');
-    }
-
-    function renderSummary() {
-      const master = ensureMaster();
-      const rows = loadJson(STORAGE_KEYS.data, []);
-      const buildTable = (title, list, key) => {
-        const body = list.map((name) => {
-          const mine = rows.filter((r) => r[key] === name);
-          const cpoCount = mine.filter((r) => r.cpoEligible).length;
-          return `<tr><td>${escapeHtml(name)}</td><td>${mine.length}</td><td>${cpoCount}</td></tr>`;
-        }).join('');
-        return `<thead><tr><th>${title}</th><th>来店件数</th><th>CPO基準クリア</th></tr></thead><tbody>${body}</tbody>`;
-      };
-      document.getElementById('scSummaryTable').innerHTML = buildTable('担当SC', master.scStaff, 'sc');
-      document.getElementById('staffSummaryTable').innerHTML = buildTable('担当サービススタッフ', master.serviceStaff, 'serviceStaff');
-    }
-
-    function renderGifts() {
-      const items = loadJson(STORAGE_KEYS.giftItems, [
-        { id: 'g1', name: '成約記念オリジナルタンブラー', stock: 12 },
-        { id: 'g2', name: 'レクサスコレクション ミニカー', stock: 5 }
-      ]);
-      saveJson(STORAGE_KEYS.giftItems, items);
-      document.getElementById('giftList').innerHTML = items.map(
-        (g) => `<div class="visitor-card"><strong>${escapeHtml(g.name)}</strong><span>在庫: ${escapeHtml(g.stock)}点</span></div>`
-      ).join('');
-    }
-
-    function renderBookings() {
-      const bookings = loadJson(STORAGE_KEYS.vehicleBookings, []);
-      document.getElementById('bookingList').innerHTML = bookings.length
-        ? bookings.map((b) => `<div class="visitor-card"><strong>${escapeHtml(b.vehicle)}</strong><span>${escapeHtml(b.date)} / 担当: ${escapeHtml(b.staff)}</span></div>`).join('')
-        : '<div class="meta-row">予約はありません。</div>';
-    }
-
-    function renderAll() {
-      renderVisitors();
-      renderSummary();
-      renderGifts();
-      renderBookings();
-    }
-
-    function switchView(viewName) {
-      document.querySelectorAll('[data-view-panel]').forEach((el) => {
-        const match = el.dataset.viewPanel === viewName;
-        el.hidden = !match;
-        el.style.display = match ? '' : 'none';
-      });
-    }
-
-    function exportCsv() {
-      const rows = loadJson(STORAGE_KEYS.data, []);
-      const headers = ['日付', '来店時間', 'SC', 'サービススタッフ', 'お客様名', '種別', '車種', 'ナンバー', '状態', '退店時間', 'CPO'];
-      const lines = [headers.join(',')].concat(
-        rows.map((r) => [
-          r.date, r.visitTime, r.sc, r.serviceStaff, r.name, r.customerType,
-          r.vehicleLabel, [r.plateOffice, r.plateClass, r.plateKana, r.plateNumber].filter(Boolean).join(' '),
-          r.status, r.checkoutTime, r.cpoLabel
-        ].map((v) => `"${String(v || '').replace(/"/g, '""')}"`).join(','))
-      );
-      const blob = new Blob(['\uFEFF' + lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `lexus_fukui_reception_${todayYYYYMMDD()}.csv`;
-      a.click();
-      URL.revokeObjectURL(url);
-    }
-
-    document.addEventListener('click', (e) => {
-      const viewBtn = e.target.closest('[data-view]');
-      if (viewBtn) {
-        switchView(viewBtn.dataset.view);
-        return;
-      }
-      const purposeBtn = e.target.closest('[data-purpose]');
-      if (purposeBtn) {
-        const p = purposeBtn.dataset.purpose;
-        if (state.selectedPurposes.includes(p)) {
-          state.selectedPurposes = state.selectedPurposes.filter((x) => x !== p);
-        } else {
-          state.selectedPurposes.push(p);
-        }
-        renderPurposeChips();
-        return;
-      }
-      const actionBtn = e.target.closest('[data-action]');
-      if (!actionBtn) return;
-      const act = actionBtn.dataset.action;
-      if (act === 'open-visitor-modal') openVisitorModal(null);
-      if (act === 'close-visitor-modal') closeVisitorModal();
-      if (act === 'open-master-modal') openMasterModal();
-      if (act === 'close-master-modal') closeMasterModal();
-      if (act === 'add-master-item') addMasterItem(actionBtn.dataset.key);
-      if (act === 'delete-master-item') deleteMasterItem(actionBtn.dataset.key, Number(actionBtn.dataset.index));
-      if (act === 'export-csv') exportCsv();
-      if (act === 'edit-visitor') {
-        const rows = loadJson(STORAGE_KEYS.data, []);
-        const rec = rows.find((r) => r.id === actionBtn.dataset.id);
-        if (rec) openVisitorModal(rec);
-      }
-      if (act === 'add-booking-sample') {
-        const master = ensureMaster();
-        const bookings = loadJson(STORAGE_KEYS.vehicleBookings, []);
-        bookings.unshift({
-          id: `b_${Date.now()}`,
-          vehicle: '積載車',
-          date: todayYYYYMMDD(),
-          staff: master.scStaff[0] || ''
-        });
-        saveJson(STORAGE_KEYS.vehicleBookings, bookings);
-        renderBookings();
-      }
-    }, true);
-
-    document.addEventListener('change', (e) => {
-      const t = e.target;
-      if (t.matches('.inline-status-select')) {
-        updateStatusInline(t.dataset.id, t.value);
-      } else if (t.id === 'maintenanceType') {
-        syncMaintenanceOtherUi();
-      } else if (t.id === 'visitorVehicleSelect') {
-        syncVehicleUi();
-      } else if (t.id === 'plateOfficeSelect') {
-        syncPlateOfficeUi();
-      } else if (t.id === 'appraisalCheck' || t.id === 'appraisalYear' || t.id === 'appraisalMileage') {
-        evaluateCpo();
-      } else if (t.id === 'visitorStatus') {
-        syncStatusUi(true);
-      } else if (t.id === 'outingMethod' || t.id === 'loanerType') {
-        syncOutingLoanerUi();
-      } else if (t.matches('#filterDate, #filterSc, #filterServiceStaff, #filterStatus')) {
-        renderVisitors();
-      }
-    }, true);
-
-    document.getElementById('deleteVisitorBtn').addEventListener('click', () => {
-      if (!state.editingId) return;
-      const rows = loadJson(STORAGE_KEYS.data, []).filter((r) => r.id !== state.editingId);
-      saveJson(STORAGE_KEYS.data, rows);
-      closeVisitorModal();
-      renderAll();
-    });
-
-    document.getElementById('visitorForm').addEventListener('submit', saveVisitor);
-
-    document.getElementById('filterDate').value = todayYYYYMMDD();
-    initSelects();
-    renderAll();
-  </script>
-</body>
-</html>
+      if (isLeft && autoFillCheckout && !checkoutInput.value
