@@ -38,6 +38,7 @@
       font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Yu Gothic", sans-serif;
       line-height: 1.45;
       padding-bottom: 32px;
+      overflow-x: hidden;
     }
 
     .topbar {
@@ -89,6 +90,7 @@
       font-size: 13px;
       font-weight: 600;
       cursor: pointer;
+      touch-action: manipulation;
     }
     .btn svg, .portal-card * { pointer-events: none; }
     .btn-primary {
@@ -125,6 +127,7 @@
       cursor: pointer;
       text-align: left;
       width: 100%;
+      touch-action: manipulation;
     }
     .portal-badge {
       flex: 0 0 44px;
@@ -278,6 +281,7 @@
       color: var(--text);
       font-weight: 600;
       cursor: pointer;
+      touch-action: manipulation;
     }
     .chip.active {
       background: var(--accent);
@@ -308,6 +312,7 @@
       border: 1px solid var(--border);
       background: var(--surface);
       color: var(--muted);
+      touch-action: manipulation;
     }
     .status-badge-btn.st-stay {
       background: var(--ok-bg);
@@ -401,6 +406,8 @@
       align-items: flex-start;
       justify-content: center;
       overflow-y: auto;
+      overflow-x: hidden;
+      overscroll-behavior: contain;
       padding: 18px 12px;
     }
     .modal {
@@ -412,6 +419,7 @@
       padding: 16px;
       display: grid;
       gap: 14px;
+      overflow-anchor: none;
     }
 
     .form-section {
@@ -443,9 +451,10 @@
     }
     .plate-grid {
       display: grid;
-      grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) minmax(0, 0.8fr) minmax(0, 1.2fr);
+      grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr) minmax(0, 0.85fr) minmax(0, 1.25fr);
       gap: 8px;
       min-width: 0;
+      overflow-anchor: none;
     }
     label {
       display: grid;
@@ -455,6 +464,7 @@
       color: var(--muted);
       min-width: 0;
     }
+    /* iOS Safariのタップ時自動ズーム（16px未満で発生）を防止し、画面の揺れを抑える */
     input, select, textarea {
       width: 100%;
       min-width: 0;
@@ -464,7 +474,8 @@
       border: 1px solid var(--border);
       background: var(--panel);
       color: var(--text);
-      font-size: 14px;
+      font-size: 16px;
+      touch-action: manipulation;
     }
     input[type="date"], input[type="time"] {
       display: block;
@@ -479,6 +490,7 @@
       font-weight: 600;
       color: var(--text);
       cursor: pointer;
+      touch-action: manipulation;
     }
     .check-inline input { width: auto; flex: 0 0 auto; }
 
@@ -1264,6 +1276,7 @@
         if (backdrop) {
           backdrop.hidden = false;
           backdrop.style.display = 'flex';
+          backdrop.scrollTop = 0;
         }
       }
 
@@ -1403,7 +1416,6 @@
 
         const entries = [];
         rows.forEach((r) => {
-          // 外出中で戻り予定日がある場合は、元の来店カードを非表示にして戻り予定カードのみ表示
           if (r.status === '外出' && r.returnDate) {
             entries.push({
               row: r,
