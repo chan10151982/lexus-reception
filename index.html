@@ -286,6 +286,16 @@
       font-weight: 600;
     }
 
+    .badge-return {
+      background: #e9f2ff;
+      color: #1f5ca8;
+      border: 1px solid #a9c8f0;
+      border-radius: 6px;
+      padding: 2px 7px;
+      font-size: 11px;
+      font-weight: 700;
+    }
+
     .status-badge-btn {
       display: inline-flex;
       align-items: center;
@@ -855,7 +865,7 @@
         selectedPurposes: [],
         testDriveModels: [''],
         expandedIds: {},
-        statusMenuId: null
+        statusMenuKey: null
       };
 
       function escapeHtml(str) {
@@ -1342,7 +1352,7 @@
         if (newStatus === '退店' && !r.checkoutTime) {
           r.checkoutTime = nowTimeHHMM();
         }
-        state.statusMenuId = null;
+        state.statusMenuKey = null;
         saveJson(STORAGE_KEYS.data, rows);
         renderAll();
       }
@@ -1352,6 +1362,20 @@
         if (status === '外出') return { label: '外出中', cls: 'st-outing' };
         if (status === '退店') return { label: '退店', cls: 'st-left' };
         return { label: '来店前', cls: '' };
+      }
+
+      function getOutingVehicleText(r) {
+        if (r.outingMethod === '代車') {
+          const model =
+            r.loanerType === 'サービス代車' ? r.serviceLoanerModel :
+            r.loanerType === '試乗車' ? r.demoLoanerModel :
+            r.rentalLoanerModel;
+          if (model) return model;
+          if (r.loanerType) return r.loanerType;
+          return '代車';
+        }
+        if (r.outingMethod) return r.outingMethod;
+        return r.vehicleLabel || '車種未設定';
       }
 
       function formatOutingText(r) {
@@ -1377,19 +1401,43 @@
         const fStaff = document.getElementById('filterServiceStaff')?.value || '';
         const fStatus = document.getElementById('filterStatus')?.value ?? '';
 
-        const filtered = rows.filter((r) => {
-          if (fDate && r.date !== fDate) return false;
+        const entries = [];
+        rows.forEach((r) => {
+          // 通常の来店レコード
+          entries.push({
+            row: r,
+            entryKey: r.id,
+            isReturnEntry: false,
+            displayDate: r.date || '',
+            displayTime: r.visitTime || ''
+          });
+          // 外出中で戻り予定日が入力されている場合、戻り日の一覧にも自動反映
+          if (r.status === '外出' && r.returnDate) {
+            entries.push({
+              row: r,
+              entryKey: `${r.id}__return`,
+              isReturnEntry: true,
+              displayDate: r.returnDate,
+              displayTime: r.returnTime || ''
+            });
+          }
+        });
+
+        const filtered = entries.filter((item) => {
+          const r = item.row;
+          if (fDate && item.displayDate !== fDate) return false;
           if (fSc && r.sc !== fSc) return false;
           if (fStaff && r.serviceStaff !== fStaff) return false;
           if (fStatus !== '' && (r.status || '') !== fStatus) return false;
           return true;
         }).sort((a, b) => {
-          const dateA = a.date || '9999-12-31';
-          const dateB = b.date || '9999-12-31';
+          const dateA = a.displayDate || '9999-12-31';
+          const dateB = b.displayDate || '9999-12-31';
           if (dateA !== dateB) return dateA.localeCompare(dateB);
-          const timeA = a.visitTime || '99:99';
-          const timeB = b.visitTime || '99:99';
-          return timeA.localeCompare(timeB);
+          const timeA = a.displayTime || '99:99';
+          const timeB = b.displayTime || '99:99';
+          if (timeA !== timeB) return timeA.localeCompare(timeB);
+          return Number(a.isReturnEntry) - Number(b.isReturnEntry);
         });
 
         const listEl = document.getElementById('visitorList');
@@ -1399,19 +1447,29 @@
           return;
         }
 
-        listEl.innerHTML = filtered.map((r) => {
+        listEl.innerHTML = filtered.map((item) => {
+          const r = item.row;
+          const isReturn = item.isReturnEntry;
           const statusClass =
             r.status === '外出' ? 'status-outing' :
             r.status === '退店' ? 'status-left' :
             r.status === '滞在中' ? 'status-stay' : '';
 
           const statusMeta = getStatusMeta(r.status || '');
-          const vehicleText = r.vehicleLabel || '車種未設定';
-          const plateNumberOnly = r.plateNumber || '';
-          const vehicleCombined = plateNumberOnly
-            ? `${escapeHtml(vehicleText)}<span class="summary-sep">:</span>${escapeHtml(plateNumberOnly)}`
-            : escapeHtml(vehicleText);
           const outingText = formatOutingText(r);
+
+          let vehicleCombined = '';
+          if (isReturn) {
+            const outingVehicle = getOutingVehicleText(r);
+            vehicleCombined = escapeHtml(outingVehicle);
+          } else {
+            const vehicleText = r.vehicleLabel || '車種未設定';
+            const plateNumberOnly = r.plateNumber || '';
+            vehicleCombined = plateNumberOnly
+              ? `${escapeHtml(vehicleText)}<span class="summary-sep">:</span>${escapeHtml(plateNumberOnly)}`
+              : escapeHtml(vehicleText);
+          }
+
           const purposesText = (r.purposes || []).map((p) => {
             if (p === '点検' && r.maintenanceType) {
               const sub = r.maintenanceType === 'その他' && r.maintenanceOtherType ? `:${r.maintenanceOtherType}` : '';
@@ -1426,10 +1484,18 @@
             return p;
           }).join('・');
 
-          const isExpanded = Boolean(state.expandedIds[r.id]);
-          const isMenuOpen = state.statusMenuId === r.id;
+          const isExpanded = Boolean(state.expandedIds[item.entryKey]);
+          const isMenuOpen = state.statusMenuKey === item.entryKey;
           const detailLines = [];
-          if (r.date) detailLines.push(`来店日: ${r.date}`);
+          if (isReturn) {
+            const origVehicle = r.vehicleLabel || '未設定';
+            const origPlate = r.plateNumber ? ` : ${r.plateNumber}` : '';
+            detailLines.push(`初回来店日時: ${r.date || '-'} ${r.visitTime || '--:--'}`);
+            detailLines.push(`元来店車種: ${origVehicle}${origPlate}`);
+          } else if (r.date) {
+            detailLines.push(`来店日: ${r.date}`);
+          }
+
           if (r.appraisalDone) {
             detailLines.push(
               `査定: あり（${r.appraisalYear || '-'} / ${r.appraisalMileage || '-'}km / ${r.cpoLabel || '判定未実施'}）`
@@ -1457,15 +1523,16 @@
               ${menuHtml}
               <div class="visitor-top">
                 <div class="visitor-main-left">
-                  <span class="visitor-time">${escapeHtml(r.visitTime || '--:--')}</span>
+                  <span class="visitor-time">${escapeHtml(item.displayTime || '--:--')}</span>
                   <span class="visitor-name">${escapeHtml(r.name || '名称未設定')}</span>
+                  ${isReturn ? `<span class="badge-return">戻り予定</span>` : ''}
                   ${r.customerType ? `<span class="chip">${escapeHtml(r.customerType)}</span>` : ''}
-                  <button type="button" class="status-badge-btn ${statusMeta.cls}" data-action="toggle-status-menu" data-id="${escapeHtml(r.id)}" title="タップしてステータス変更">${escapeHtml(statusMeta.label)}</button>
+                  <button type="button" class="status-badge-btn ${statusMeta.cls}" data-action="toggle-status-menu" data-key="${escapeHtml(item.entryKey)}" title="タップしてステータス変更">${escapeHtml(statusMeta.label)}</button>
                   ${r.cpoEligible ? `<span class="badge-cpo">CPO</span>` : ''}
                 </div>
                 <div class="visitor-actions">
                   <button type="button" class="btn btn-sm" data-action="edit-visitor" data-id="${escapeHtml(r.id)}">編集</button>
-                  <button type="button" class="btn btn-sm btn-icon caret-btn ${isExpanded ? 'is-open' : ''}" data-action="toggle-detail" data-id="${escapeHtml(r.id)}" aria-expanded="${isExpanded}" aria-label="詳細表示">
+                  <button type="button" class="btn btn-sm btn-icon caret-btn ${isExpanded ? 'is-open' : ''}" data-action="toggle-detail" data-key="${escapeHtml(item.entryKey)}" aria-expanded="${isExpanded}" aria-label="詳細表示">
                     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
                       <path d="M6 9l6 6 6-6" />
                     </svg>
@@ -1533,7 +1600,7 @@
       }
 
       function switchView(viewName) {
-        state.statusMenuId = null;
+        state.statusMenuKey = null;
         document.querySelectorAll('[data-view-panel]').forEach((el) => {
           const match = el.dataset.viewPanel === viewName;
           el.hidden = !match;
@@ -1543,13 +1610,13 @@
 
       function exportCsv() {
         const rows = loadJson(STORAGE_KEYS.data, []);
-        const headers = ['日付', '来店時間', 'SC', 'サービススタッフ', 'お客様名', '種別', '車種', 'ナンバー', '試乗車', '状態', '退店時間', 'CPO'];
+        const headers = ['日付', '来店時間', 'SC', 'サービススタッフ', 'お客様名', '種別', '車種', 'ナンバー', '試乗車', '状態', '退店時間', '戻り予定日', '戻り予定時間', 'CPO'];
         const lines = [headers.join(',')].concat(
           rows.map((r) => [
             r.date, r.visitTime, r.sc, r.serviceStaff, r.name, r.customerType,
             r.vehicleLabel, [r.plateOffice, r.plateClass, r.plateKana, r.plateNumber].filter(Boolean).join(' '),
             Array.isArray(r.testDriveModels) ? r.testDriveModels.join('・') : '',
-            r.status, r.checkoutTime, r.cpoLabel
+            r.status, r.checkoutTime, r.returnDate, r.returnTime, r.cpoLabel
           ].map((v) => `"${String(v || '').replace(/"/g, '""')}"`).join(','))
         );
         const blob = new Blob(['\uFEFF' + lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
@@ -1598,16 +1665,16 @@
             renderTestDriveList();
           }
           if (act === 'toggle-status-menu') {
-            const id = actionBtn.dataset.id;
-            state.statusMenuId = state.statusMenuId === id ? null : id;
+            const key = actionBtn.dataset.key;
+            state.statusMenuKey = state.statusMenuKey === key ? null : key;
             renderVisitors();
           }
           if (act === 'set-status') {
             updateStatusInline(actionBtn.dataset.id, actionBtn.dataset.status ?? '');
           }
           if (act === 'toggle-detail') {
-            const id = actionBtn.dataset.id;
-            state.expandedIds[id] = !state.expandedIds[id];
+            const key = actionBtn.dataset.key;
+            state.expandedIds[key] = !state.expandedIds[key];
             renderVisitors();
           }
           if (act === 'export-csv') exportCsv();
@@ -1630,8 +1697,8 @@
           }
           return;
         }
-        if (state.statusMenuId && !e.target.closest('.status-menu')) {
-          state.statusMenuId = null;
+        if (state.statusMenuKey && !e.target.closest('.status-menu')) {
+          state.statusMenuKey = null;
           renderVisitors();
         }
       }, true);
@@ -1654,7 +1721,7 @@
         } else if (t.id === 'outingMethod' || t.id === 'loanerType') {
           syncOutingLoanerUi();
         } else if (t.matches('#filterDate, #filterSc, #filterServiceStaff, #filterStatus')) {
-          state.statusMenuId = null;
+          state.statusMenuKey = null;
           renderVisitors();
         }
       }, true);
