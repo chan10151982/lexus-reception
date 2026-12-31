@@ -159,6 +159,7 @@
     }
 
     .visitor-card {
+      position: relative;
       background: var(--panel);
       border: 1px solid var(--border);
       border-radius: var(--radius);
@@ -189,7 +190,7 @@
     .visitor-main-left {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 8px;
       flex-wrap: wrap;
       min-width: 0;
     }
@@ -265,6 +266,51 @@
       border-color: var(--accent);
       font-weight: 600;
     }
+
+    .status-badge-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      border-radius: 7px;
+      padding: 2px 8px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+    }
+    .status-badge-btn.st-stay {
+      background: var(--ok-bg);
+      color: var(--ok);
+      border-color: #9fd4b6;
+    }
+    .status-badge-btn.st-outing {
+      background: #ffe8bd;
+      color: var(--outing-text);
+      border-color: var(--outing-border);
+    }
+    .status-badge-btn.st-left {
+      background: #d8dde5;
+      color: #4f5866;
+      border-color: #b7c0cd;
+    }
+
+    .status-menu {
+      position: absolute;
+      top: 44px;
+      left: 14px;
+      z-index: 30;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      padding: 8px;
+      border-radius: 12px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      box-shadow: 0 8px 24px rgba(24, 27, 32, 0.16);
+    }
+
     .master-chip {
       display: inline-flex;
       align-items: center;
@@ -311,14 +357,6 @@
       background: var(--ok-bg);
       color: var(--ok);
       border: 1px solid #9fd4b6;
-      border-radius: 6px;
-      padding: 2px 7px;
-      font-size: 11px;
-      font-weight: 700;
-    }
-    .badge-outing {
-      background: #ffe8bd;
-      color: var(--outing-text);
       border-radius: 6px;
       padding: 2px 7px;
       font-size: 11px;
@@ -786,12 +824,19 @@
       ];
 
       const PURPOSES = ['点検', '商談', '試乗', '納車', 'ラウンジ利用', 'その他'];
+      const STATUS_OPTIONS = [
+        { value: '', label: '来店前' },
+        { value: '滞在中', label: '滞在中' },
+        { value: '外出', label: '外出中' },
+        { value: '退店', label: '退店' }
+      ];
 
       const state = {
         editingId: null,
         selectedPurposes: [],
         testDriveModels: [''],
-        expandedIds: {}
+        expandedIds: {},
+        statusMenuId: null
       };
 
       function escapeHtml(str) {
@@ -1278,8 +1323,16 @@
         if (newStatus === '退店' && !r.checkoutTime) {
           r.checkoutTime = nowTimeHHMM();
         }
+        state.statusMenuId = null;
         saveJson(STORAGE_KEYS.data, rows);
         renderAll();
+      }
+
+      function getStatusMeta(status) {
+        if (status === '滞在中') return { label: '滞在中', cls: 'st-stay' };
+        if (status === '外出') return { label: '外出中', cls: 'st-outing' };
+        if (status === '退店') return { label: '退店', cls: 'st-left' };
+        return { label: '来店前', cls: '' };
       }
 
       function formatOutingText(r) {
@@ -1333,6 +1386,7 @@
             r.status === '退店' ? 'status-left' :
             r.status === '滞在中' ? 'status-stay' : '';
 
+          const statusMeta = getStatusMeta(r.status || '');
           const plateNumberOnly = r.plateNumber || '';
           const outingText = formatOutingText(r);
           const purposesText = (r.purposes || []).map((p) => {
@@ -1350,6 +1404,7 @@
           }).join('・');
 
           const isExpanded = Boolean(state.expandedIds[r.id]);
+          const isMenuOpen = state.statusMenuId === r.id;
           const detailLines = [];
           if (r.date) detailLines.push(`来店日: ${r.date}`);
           if (r.appraisalDone) {
@@ -1366,23 +1421,26 @@
             detailLines.push(`退店時間: ${r.checkoutTime}`);
           }
 
+          const menuHtml = isMenuOpen
+            ? `<div class="status-menu" role="menu">
+                ${STATUS_OPTIONS.map((opt) => `
+                  <button type="button" class="chip ${(r.status || '') === opt.value ? 'active' : ''}" data-action="set-status" data-id="${escapeHtml(r.id)}" data-status="${opt.value}">${opt.label}</button>
+                `).join('')}
+              </div>`
+            : '';
+
           return `
             <div class="visitor-card ${statusClass}">
+              ${menuHtml}
               <div class="visitor-top">
                 <div class="visitor-main-left">
                   <span class="visitor-time">${escapeHtml(r.visitTime || '--:--')}</span>
                   <span class="visitor-name">${escapeHtml(r.name || '名称未設定')}</span>
                   ${r.customerType ? `<span class="chip">${escapeHtml(r.customerType)}</span>` : ''}
+                  <button type="button" class="status-badge-btn ${statusMeta.cls}" data-action="toggle-status-menu" data-id="${escapeHtml(r.id)}" title="タップしてステータス変更">${escapeHtml(statusMeta.label)}</button>
                   ${r.cpoEligible ? `<span class="badge-cpo">CPO</span>` : ''}
-                  ${r.status === '外出' ? `<span class="badge-outing">外出中</span>` : ''}
                 </div>
                 <div class="visitor-actions">
-                  <select class="inline-status-select" data-id="${escapeHtml(r.id)}" style="width:auto; padding:5px 8px; font-size:12px;">
-                    <option value="" ${!r.status ? 'selected' : ''}>選択してください</option>
-                    <option value="滞在中" ${r.status === '滞在中' ? 'selected' : ''}>滞在中</option>
-                    <option value="外出" ${r.status === '外出' ? 'selected' : ''}>外出</option>
-                    <option value="退店" ${r.status === '退店' ? 'selected' : ''}>退店</option>
-                  </select>
                   <button type="button" class="btn btn-sm" data-action="edit-visitor" data-id="${escapeHtml(r.id)}">編集</button>
                   <button type="button" class="btn btn-sm btn-icon caret-btn ${isExpanded ? 'is-open' : ''}" data-action="toggle-detail" data-id="${escapeHtml(r.id)}" aria-expanded="${isExpanded}" aria-label="詳細表示">
                     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
@@ -1453,6 +1511,7 @@
       }
 
       function switchView(viewName) {
+        state.statusMenuId = null;
         document.querySelectorAll('[data-view-panel]').forEach((el) => {
           const match = el.dataset.viewPanel === viewName;
           el.hidden = !match;
@@ -1498,54 +1557,66 @@
           return;
         }
         const actionBtn = e.target.closest('[data-action]');
-        if (!actionBtn) return;
-        const act = actionBtn.dataset.action;
-        if (act === 'open-visitor-modal') openVisitorModal(null);
-        if (act === 'close-visitor-modal') closeVisitorModal();
-        if (act === 'open-master-modal') openMasterModal();
-        if (act === 'close-master-modal') closeMasterModal();
-        if (act === 'add-master-item') addMasterItem(actionBtn.dataset.key);
-        if (act === 'delete-master-item') deleteMasterItem(actionBtn.dataset.key, Number(actionBtn.dataset.index));
-        if (act === 'add-test-drive') {
-          state.testDriveModels.push('');
-          renderTestDriveList();
+        if (actionBtn) {
+          const act = actionBtn.dataset.action;
+          if (act === 'open-visitor-modal') openVisitorModal(null);
+          if (act === 'close-visitor-modal') closeVisitorModal();
+          if (act === 'open-master-modal') openMasterModal();
+          if (act === 'close-master-modal') closeMasterModal();
+          if (act === 'add-master-item') addMasterItem(actionBtn.dataset.key);
+          if (act === 'delete-master-item') deleteMasterItem(actionBtn.dataset.key, Number(actionBtn.dataset.index));
+          if (act === 'add-test-drive') {
+            state.testDriveModels.push('');
+            renderTestDriveList();
+          }
+          if (act === 'remove-test-drive') {
+            const idx = Number(actionBtn.dataset.index);
+            state.testDriveModels.splice(idx, 1);
+            if (!state.testDriveModels.length) state.testDriveModels = [''];
+            renderTestDriveList();
+          }
+          if (act === 'toggle-status-menu') {
+            const id = actionBtn.dataset.id;
+            state.statusMenuId = state.statusMenuId === id ? null : id;
+            renderVisitors();
+          }
+          if (act === 'set-status') {
+            updateStatusInline(actionBtn.dataset.id, actionBtn.dataset.status ?? '');
+          }
+          if (act === 'toggle-detail') {
+            const id = actionBtn.dataset.id;
+            state.expandedIds[id] = !state.expandedIds[id];
+            renderVisitors();
+          }
+          if (act === 'export-csv') exportCsv();
+          if (act === 'edit-visitor') {
+            const rows = loadJson(STORAGE_KEYS.data, []);
+            const rec = rows.find((r) => r.id === actionBtn.dataset.id);
+            if (rec) openVisitorModal(rec);
+          }
+          if (act === 'add-booking-sample') {
+            const master = ensureMaster();
+            const bookings = loadJson(STORAGE_KEYS.vehicleBookings, []);
+            bookings.unshift({
+              id: `b_${Date.now()}`,
+              vehicle: '積載車',
+              date: todayYYYYMMDD(),
+              staff: master.scStaff[0] || ''
+            });
+            saveJson(STORAGE_KEYS.vehicleBookings, bookings);
+            renderBookings();
+          }
+          return;
         }
-        if (act === 'remove-test-drive') {
-          const idx = Number(actionBtn.dataset.index);
-          state.testDriveModels.splice(idx, 1);
-          if (!state.testDriveModels.length) state.testDriveModels = [''];
-          renderTestDriveList();
-        }
-        if (act === 'toggle-detail') {
-          const id = actionBtn.dataset.id;
-          state.expandedIds[id] = !state.expandedIds[id];
+        if (state.statusMenuId && !e.target.closest('.status-menu')) {
+          state.statusMenuId = null;
           renderVisitors();
-        }
-        if (act === 'export-csv') exportCsv();
-        if (act === 'edit-visitor') {
-          const rows = loadJson(STORAGE_KEYS.data, []);
-          const rec = rows.find((r) => r.id === actionBtn.dataset.id);
-          if (rec) openVisitorModal(rec);
-        }
-        if (act === 'add-booking-sample') {
-          const master = ensureMaster();
-          const bookings = loadJson(STORAGE_KEYS.vehicleBookings, []);
-          bookings.unshift({
-            id: `b_${Date.now()}`,
-            vehicle: '積載車',
-            date: todayYYYYMMDD(),
-            staff: master.scStaff[0] || ''
-          });
-          saveJson(STORAGE_KEYS.vehicleBookings, bookings);
-          renderBookings();
         }
       }, true);
 
       document.addEventListener('change', (e) => {
         const t = e.target;
-        if (t.matches('.inline-status-select')) {
-          updateStatusInline(t.dataset.id, t.value);
-        } else if (t.matches('.test-drive-select')) {
+        if (t.matches('.test-drive-select')) {
           const idx = Number(t.dataset.index);
           state.testDriveModels[idx] = t.value;
         } else if (t.id === 'maintenanceType') {
@@ -1561,6 +1632,7 @@
         } else if (t.id === 'outingMethod' || t.id === 'loanerType') {
           syncOutingLoanerUi();
         } else if (t.matches('#filterDate, #filterSc, #filterServiceStaff, #filterStatus')) {
+          state.statusMenuId = null;
           renderVisitors();
         }
       }, true);
