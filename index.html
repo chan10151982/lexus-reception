@@ -1403,15 +1403,7 @@
 
         const entries = [];
         rows.forEach((r) => {
-          // 通常の来店レコード
-          entries.push({
-            row: r,
-            entryKey: r.id,
-            isReturnEntry: false,
-            displayDate: r.date || '',
-            displayTime: r.visitTime || ''
-          });
-          // 外出中で戻り予定日が入力されている場合、戻り日の一覧にも自動反映
+          // 外出中で戻り予定日がある場合は、元の来店カードを非表示にして戻り予定カードのみ表示
           if (r.status === '外出' && r.returnDate) {
             entries.push({
               row: r,
@@ -1419,6 +1411,14 @@
               isReturnEntry: true,
               displayDate: r.returnDate,
               displayTime: r.returnTime || ''
+            });
+          } else {
+            entries.push({
+              row: r,
+              entryKey: r.id,
+              isReturnEntry: false,
+              displayDate: r.date || '',
+              displayTime: r.visitTime || ''
             });
           }
         });
@@ -1458,6 +1458,7 @@
           const statusMeta = getStatusMeta(r.status || '');
           const outingText = formatOutingText(r);
 
+          const vehicleLabelPrefix = isReturn ? '戻り車種:' : '来店車種:';
           let vehicleCombined = '';
           if (isReturn) {
             const outingVehicle = getOutingVehicleText(r);
@@ -1540,7 +1541,7 @@
                 </div>
               </div>
               <div class="visitor-summary-line">
-                <span class="summary-item"><span class="summary-label">来店車種:</span>${vehicleCombined}</span>
+                <span class="summary-item"><span class="summary-label">${vehicleLabelPrefix}</span>${vehicleCombined}</span>
                 <span class="summary-muted">SC: ${escapeHtml(r.sc || '-')}</span>
                 <span class="summary-muted">SV: ${escapeHtml(r.serviceStaff || '-')}</span>
                 <span class="summary-muted">目的: ${escapeHtml(purposesText || '-')}</span>
