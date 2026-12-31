@@ -222,7 +222,13 @@
       font-size: 15px;
       font-weight: 800;
       color: var(--accent);
-      min-width: 50px;
+      min-width: 58px;
+    }
+    .visitor-time.is-approx {
+      font-size: 13px;
+      padding: 1px 7px;
+      border-radius: 6px;
+      background: var(--accent-soft);
     }
     .visitor-name {
       font-size: 16px;
@@ -454,6 +460,18 @@
         grid-template-columns: 1fr;
       }
     }
+    .actual-time-row {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+    }
+    .actual-time-row input {
+      flex: 1 1 auto;
+    }
+    .actual-time-row button {
+      flex: 0 0 auto;
+      white-space: nowrap;
+    }
     .plate-grid {
       display: grid;
       grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr) minmax(0, 0.85fr) minmax(0, 1.25fr);
@@ -635,10 +653,25 @@
         <div class="section-title">お客様情報</div>
         <div class="form-grid">
           <label>来店日 <input type="date" id="visitorDate" required /></label>
-          <label>来店時間 <input type="time" id="visitorTime" /></label>
+          <label>来店予定（30分刻み・区分）
+            <select id="visitorScheduledSlot"></select>
+          </label>
+        </div>
+        <div class="form-grid" id="scheduledCustomWrap" hidden>
+          <label>予定時間（例外手入力）
+            <input type="time" id="visitorScheduledCustomTime" />
+          </label>
         </div>
         <div class="form-grid">
+          <label>実来店時間（当日・1分単位）
+            <div class="actual-time-row">
+              <input type="time" id="visitorTime" />
+              <button type="button" class="btn btn-sm" data-action="stamp-now-visit-time">今すぐ</button>
+            </div>
+          </label>
           <label>お客様名 <input type="text" id="visitorName" required placeholder="例：山田 太郎" /></label>
+        </div>
+        <div class="form-grid">
           <label>お客様種別
             <select id="customerType">
               <option value="">選択してください</option>
@@ -876,6 +909,22 @@
         { value: '退店', label: '退店' }
       ];
 
+      const SCHEDULED_SLOTS = (() => {
+        const list = [
+          { value: '', label: '時間未定' },
+          { value: 'AM', label: 'AM' },
+          { value: 'PM', label: 'PM' }
+        ];
+        for (let mins = 8 * 60 + 30; mins <= 20 * 60; mins += 30) {
+          const h = String(Math.floor(mins / 60)).padStart(2, '0');
+          const m = String(mins % 60).padStart(2, '0');
+          const hhmm = `${h}:${m}`;
+          list.push({ value: hhmm, label: hhmm });
+        }
+        list.push({ value: 'CUSTOM', label: 'その他（手入力）' });
+        return list;
+      })();
+
       const state = {
         editingId: null,
         selectedPurposes: [],
@@ -964,6 +1013,13 @@
         fill('serviceLoanerModel', master.serviceLoanerModels, false);
         fill('demoLoanerModel', master.demoLoanerModels, false);
 
+        const slotSel = document.getElementById('visitorScheduledSlot');
+        if (slotSel && !slotSel.options.length) {
+          slotSel.innerHTML = SCHEDULED_SLOTS.map(
+            (s) => `<option value="${escapeHtml(s.value)}">${escapeHtml(s.label)}</option>`
+          ).join('');
+        }
+
         const vSel = document.getElementById('visitorVehicleSelect');
         if (vSel) {
           const prev = vSel.value;
@@ -992,6 +1048,15 @@
         }
 
         renderTestDriveList();
+      }
+
+      function syncScheduledCustomUi() {
+        const slot = document.getElementById('visitorScheduledSlot')?.value || '';
+        const wrap = document.getElementById('scheduledCustomWrap');
+        if (!wrap) return;
+        const show = slot === 'CUSTOM';
+        wrap.hidden = !show;
+        wrap.style.display = show ? '' : 'none';
       }
 
       function renderMasterModal() {
@@ -1225,6 +1290,18 @@
         document.getElementById('deleteVisitorBtn').hidden = !record;
 
         document.getElementById('visitorDate').value = record?.date || document.getElementById('filterDate').value || todayYYYYMMDD();
+
+        const savedSlot = record?.scheduledSlot ?? '';
+        const isKnownSlot = SCHEDULED_SLOTS.some((s) => s.value === savedSlot && s.value !== 'CUSTOM');
+        if (savedSlot && !isKnownSlot) {
+          document.getElementById('visitorScheduledSlot').value = 'CUSTOM';
+          document.getElementById('visitorScheduledCustomTime').value = savedSlot;
+        } else {
+          document.getElementById('visitorScheduledSlot').value = savedSlot;
+          document.getElementById('visitorScheduledCustomTime').value = '';
+        }
+        syncScheduledCustomUi();
+
         document.getElementById('visitorTime').value = record?.visitTime || '';
         document.getElementById('visitorSc').value = record?.sc || '';
         document.getElementById('visitorServiceStaff').value = record?.serviceStaff || '';
@@ -1307,6 +1384,11 @@
             ? document.getElementById('plateOfficeCustom').value.trim() || 'その他'
             : '福井';
 
+        const slotVal = document.getElementById('visitorScheduledSlot').value;
+        const scheduledSlot = slotVal === 'CUSTOM'
+          ? (document.getElementById('visitorScheduledCustomTime').value || '')
+          : slotVal;
+
         const status = document.getElementById('visitorStatus').value;
         const purposeOtherText = state.selectedPurposes.includes('その他')
           ? document.getElementById('purposeOtherText').value.trim()
@@ -1318,6 +1400,7 @@
         const record = {
           id: state.editingId || `v_${Date.now()}`,
           date: document.getElementById('visitorDate').value,
+          scheduledSlot,
           visitTime: document.getElementById('visitorTime').value,
           sc: document.getElementById('visitorSc').value,
           serviceStaff: document.getElementById('visitorServiceStaff').value,
@@ -1366,6 +1449,9 @@
         const r = rows.find((x) => x.id === id);
         if (!r) return;
         r.status = newStatus;
+        if (newStatus === '滞在中' && !r.visitTime) {
+          r.visitTime = nowTimeHHMM();
+        }
         if (newStatus === '退店' && !r.checkoutTime) {
           r.checkoutTime = nowTimeHHMM();
         }
@@ -1379,6 +1465,34 @@
         if (status === '外出') return { label: '外出中', cls: 'st-outing' };
         if (status === '退店') return { label: '退店', cls: 'st-left' };
         return { label: '来店前', cls: '' };
+      }
+
+      function getSortKeyForTime(timeStr, slotStr) {
+        const actual = String(timeStr || '').trim();
+        if (/^\d{2}:\d{2}$/.test(actual)) return `0_${actual}`;
+        const slot = String(slotStr || '').trim();
+        if (/^\d{2}:\d{2}$/.test(slot)) return `1_${slot}`;
+        if (slot === 'AM') return '2_AM';
+        if (slot === 'PM') return '3_PM';
+        return '4_TBD';
+      }
+
+      function getDisplayTimeInfo(r, isReturnEntry) {
+        if (isReturnEntry) {
+          return { text: r.returnTime || '--:--', isApprox: false };
+        }
+        const actual = String(r.visitTime || '').trim();
+        if (actual) {
+          return { text: actual, isApprox: false };
+        }
+        const slot = String(r.scheduledSlot || '').trim();
+        if (slot === 'AM' || slot === 'PM') {
+          return { text: slot, isApprox: true };
+        }
+        if (slot) {
+          return { text: slot, isApprox: true };
+        }
+        return { text: '未定', isApprox: true };
       }
 
       function getOutingVehicleText(r) {
@@ -1427,7 +1541,7 @@
               isReturnEntry: true,
               hasReturnTime: Boolean(r.returnTime),
               displayDate: r.returnDate,
-              displayTime: r.returnTime || ''
+              sortKey: `0_${r.returnTime || '99:99'}`
             });
           } else {
             entries.push({
@@ -1436,7 +1550,7 @@
               isReturnEntry: false,
               hasReturnTime: false,
               displayDate: r.date || '',
-              displayTime: r.visitTime || ''
+              sortKey: getSortKeyForTime(r.visitTime, r.scheduledSlot)
             });
           }
         });
@@ -1452,9 +1566,7 @@
           const dateA = a.displayDate || '9999-12-31';
           const dateB = b.displayDate || '9999-12-31';
           if (dateA !== dateB) return dateA.localeCompare(dateB);
-          const timeA = a.displayTime || '99:99';
-          const timeB = b.displayTime || '99:99';
-          if (timeA !== timeB) return timeA.localeCompare(timeB);
+          if (a.sortKey !== b.sortKey) return a.sortKey.localeCompare(b.sortKey);
           return Number(a.isReturnEntry) - Number(b.isReturnEntry);
         });
 
@@ -1475,6 +1587,7 @@
             r.status === '滞在中' ? 'status-stay' : '';
 
           const statusMeta = getStatusMeta(r.status || '');
+          const timeInfo = getDisplayTimeInfo(r, isReturn);
           const outingText = formatOutingText(r);
 
           const vehicleLabelPrefix = isReturn ? '戻り車種:' : '来店車種:';
@@ -1510,10 +1623,12 @@
           if (isReturn) {
             const origVehicle = r.vehicleLabel || '未設定';
             const origPlate = r.plateNumber ? ` : ${r.plateNumber}` : '';
-            detailLines.push(`初回来店日時: ${r.date || '-'} ${r.visitTime || '--:--'}`);
+            const origTimeText = r.visitTime || r.scheduledSlot || '未定';
+            detailLines.push(`初回来店日時: ${r.date || '-'} ${origTimeText}`);
             detailLines.push(`元来店車種: ${origVehicle}${origPlate}`);
-          } else if (r.date) {
-            detailLines.push(`来店日: ${r.date}`);
+          } else {
+            if (r.date) detailLines.push(`来店日: ${r.date}`);
+            detailLines.push(`予定: ${r.scheduledSlot || '時間未定'} / 実来店: ${r.visitTime || '未入力'}`);
           }
 
           if (r.appraisalDone) {
@@ -1544,7 +1659,7 @@
               <div class="visitor-top">
                 <div class="visitor-main-left">
                   ${showReturnBadge ? `<span class="badge-return-time" title="戻り予定">戻予</span>` : ''}
-                  <span class="visitor-time">${escapeHtml(item.displayTime || '--:--')}</span>
+                  <span class="visitor-time ${timeInfo.isApprox ? 'is-approx' : ''}">${escapeHtml(timeInfo.text)}</span>
                   <span class="visitor-name">${escapeHtml(r.name || '名称未設定')}</span>
                   ${r.customerType ? `<span class="chip">${escapeHtml(r.customerType)}</span>` : ''}
                   <button type="button" class="status-badge-btn ${statusMeta.cls}" data-action="toggle-status-menu" data-key="${escapeHtml(item.entryKey)}" title="タップしてステータス変更">${escapeHtml(statusMeta.label)}</button>
@@ -1630,10 +1745,10 @@
 
       function exportCsv() {
         const rows = loadJson(STORAGE_KEYS.data, []);
-        const headers = ['日付', '来店時間', 'SC', 'サービススタッフ', 'お客様名', '種別', '車種', 'ナンバー', '試乗車', '状態', '退店時間', '戻り予定日', '戻り予定時間', 'CPO'];
+        const headers = ['日付', '来店予定', '実来店時間', 'SC', 'サービススタッフ', 'お客様名', '種別', '車種', 'ナンバー', '試乗車', '状態', '退店時間', '戻り予定日', '戻り予定時間', 'CPO'];
         const lines = [headers.join(',')].concat(
           rows.map((r) => [
-            r.date, r.visitTime, r.sc, r.serviceStaff, r.name, r.customerType,
+            r.date, r.scheduledSlot, r.visitTime, r.sc, r.serviceStaff, r.name, r.customerType,
             r.vehicleLabel, [r.plateOffice, r.plateClass, r.plateKana, r.plateNumber].filter(Boolean).join(' '),
             Array.isArray(r.testDriveModels) ? r.testDriveModels.join('・') : '',
             r.status, r.checkoutTime, r.returnDate, r.returnTime, r.cpoLabel
@@ -1670,6 +1785,10 @@
           const act = actionBtn.dataset.action;
           if (act === 'open-visitor-modal') openVisitorModal(null);
           if (act === 'close-visitor-modal') closeVisitorModal();
+          if (act === 'stamp-now-visit-time') {
+            const input = document.getElementById('visitorTime');
+            if (input) input.value = nowTimeHHMM();
+          }
           if (act === 'open-master-modal') openMasterModal();
           if (act === 'close-master-modal') closeMasterModal();
           if (act === 'add-master-item') addMasterItem(actionBtn.dataset.key);
@@ -1728,6 +1847,8 @@
         if (t.matches('.test-drive-select')) {
           const idx = Number(t.dataset.index);
           state.testDriveModels[idx] = t.value;
+        } else if (t.id === 'visitorScheduledSlot') {
+          syncScheduledCustomUi();
         } else if (t.id === 'maintenanceType') {
           syncMaintenanceOtherUi();
         } else if (t.id === 'visitorVehicleSelect') {
