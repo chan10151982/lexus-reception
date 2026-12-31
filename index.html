@@ -203,6 +203,21 @@
       flex-wrap: wrap;
       min-width: 0;
     }
+    .badge-return-time {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1px 6px;
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+      color: #7a4600;
+      background: #fffdf7;
+      border: 1.5px solid #c9862b;
+      line-height: 1.35;
+      flex: 0 0 auto;
+    }
     .visitor-time {
       font-size: 15px;
       font-weight: 800;
@@ -288,16 +303,6 @@
       color: #fff;
       border-color: var(--accent);
       font-weight: 600;
-    }
-
-    .badge-return {
-      background: #e9f2ff;
-      color: #1f5ca8;
-      border: 1px solid #a9c8f0;
-      border-radius: 6px;
-      padding: 2px 7px;
-      font-size: 11px;
-      font-weight: 700;
     }
 
     .status-badge-btn {
@@ -464,7 +469,6 @@
       color: var(--muted);
       min-width: 0;
     }
-    /* iOS Safariのタップ時自動ズーム（16px未満で発生）を防止し、画面の揺れを抑える */
     input, select, textarea {
       width: 100%;
       min-width: 0;
@@ -1421,6 +1425,7 @@
               row: r,
               entryKey: `${r.id}__return`,
               isReturnEntry: true,
+              hasReturnTime: Boolean(r.returnTime),
               displayDate: r.returnDate,
               displayTime: r.returnTime || ''
             });
@@ -1429,6 +1434,7 @@
               row: r,
               entryKey: r.id,
               isReturnEntry: false,
+              hasReturnTime: false,
               displayDate: r.date || '',
               displayTime: r.visitTime || ''
             });
@@ -1462,6 +1468,7 @@
         listEl.innerHTML = filtered.map((item) => {
           const r = item.row;
           const isReturn = item.isReturnEntry;
+          const showReturnBadge = isReturn && item.hasReturnTime;
           const statusClass =
             r.status === '外出' ? 'status-outing' :
             r.status === '退店' ? 'status-left' :
@@ -1536,9 +1543,9 @@
               ${menuHtml}
               <div class="visitor-top">
                 <div class="visitor-main-left">
+                  ${showReturnBadge ? `<span class="badge-return-time" title="戻り予定">戻予</span>` : ''}
                   <span class="visitor-time">${escapeHtml(item.displayTime || '--:--')}</span>
                   <span class="visitor-name">${escapeHtml(r.name || '名称未設定')}</span>
-                  ${isReturn ? `<span class="badge-return">戻り予定</span>` : ''}
                   ${r.customerType ? `<span class="chip">${escapeHtml(r.customerType)}</span>` : ''}
                   <button type="button" class="status-badge-btn ${statusMeta.cls}" data-action="toggle-status-menu" data-key="${escapeHtml(item.entryKey)}" title="タップしてステータス変更">${escapeHtml(statusMeta.label)}</button>
                   ${r.cpoEligible ? `<span class="badge-cpo">CPO</span>` : ''}
