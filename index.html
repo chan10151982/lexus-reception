@@ -3,29 +3,31 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="theme-color" content="#f3f5f8" />
+  <meta name="theme-color" content="#f4f6f9" />
   <title>LEXUS FUKUI 業務管理PWA</title>
   <style>
     :root {
-      --bg: #f3f5f8;
+      --bg: #f4f6f9;
       --panel: #ffffff;
-      --surface: #edf0f5;
+      --surface: #eff2f6;
       --text: #181b20;
-      --muted: #5a6472;
-      --border: #dce1e8;
+      --muted: #64707f;
+      --subtle: #8b95a5;
+      --border: #e5e8ee;
       --accent: #9a6f44;
-      --accent-soft: rgba(154, 111, 68, 0.12);
-      --ok: #1f7a4c;
-      --ok-bg: #eaf6ef;
-      --stay-bg: #f1faf4;
-      --stay-border: #8fc4a5;
-      --outing-bg: #fff6e5;
-      --outing-border: #e3a84b;
-      --outing-text: #8a5300;
-      --left-bg: #e4e8ee;
-      --left-text: #66707d;
+      --accent-soft: rgba(154, 111, 68, 0.11);
+      --ok: #1b7346;
+      --ok-bg: #ebf7f0;
+      --stay-bg: #f6fbf8;
+      --stay-border: #b8dcc7;
+      --outing-bg: #fffaf0;
+      --outing-border: #ecd09c;
+      --outing-text: #8c5500;
+      --left-bg: #f1f3f6;
+      --left-text: #6e7785;
       --danger: #b83232;
       --radius: 14px;
+      --shadow-card: 0 1px 2px rgba(24, 27, 32, 0.04), 0 2px 8px rgba(24, 27, 32, 0.03);
     }
 
     [hidden] { display: none !important; }
@@ -37,7 +39,7 @@
       color: var(--text);
       font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Yu Gothic", sans-serif;
       line-height: 1.45;
-      padding-bottom: 32px;
+      padding-bottom: 36px;
       overflow-x: hidden;
     }
 
@@ -50,8 +52,8 @@
       justify-content: space-between;
       gap: 8px;
       padding: 12px 14px;
-      background: rgba(255, 255, 255, 0.95);
-      backdrop-filter: blur(8px);
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(10px);
       border-bottom: 1px solid var(--border);
     }
 
@@ -61,7 +63,7 @@
       gap: 8px;
       font-weight: 700;
       font-size: 15px;
-      letter-spacing: 0.04em;
+      letter-spacing: 0.05em;
     }
 
     .topbar-actions {
@@ -105,9 +107,18 @@
     }
     .btn-sm { padding: 5px 9px; font-size: 12px; }
     .btn-icon {
-      padding: 5px 8px;
-      min-width: 32px;
+      padding: 5px 7px;
+      min-width: 30px;
       min-height: 30px;
+    }
+    .btn-ghost {
+      border-color: transparent;
+      background: transparent;
+      color: var(--muted);
+    }
+    .btn-ghost:active {
+      background: var(--surface);
+      color: var(--text);
     }
 
     .portal-grid {
@@ -128,6 +139,7 @@
       text-align: left;
       width: 100%;
       touch-action: manipulation;
+      box-shadow: var(--shadow-card);
     }
     .portal-badge {
       flex: 0 0 44px;
@@ -147,6 +159,7 @@
       border-radius: var(--radius);
       padding: 14px;
       margin-bottom: 12px;
+      box-shadow: var(--shadow-card);
     }
 
     .toolbar {
@@ -163,161 +176,189 @@
       gap: 10px;
     }
 
+    /* ブラッシュアップ済み来店客カード */
     .visitor-card {
       position: relative;
       background: var(--panel);
       border: 1px solid var(--border);
       border-radius: var(--radius);
-      padding: 12px 14px;
+      padding: 13px 14px 12px;
       display: grid;
-      gap: 8px;
+      gap: 7px;
+      box-shadow: var(--shadow-card);
     }
     .visitor-card.status-stay {
       background: var(--stay-bg);
       border-color: var(--stay-border);
-      border-left: 4px solid var(--ok);
+      border-left: 3.5px solid var(--ok);
     }
     .visitor-card.status-outing {
       background: var(--outing-bg);
       border-color: var(--outing-border);
-      border-left: 4px solid var(--outing-border);
+      border-left: 3.5px solid #d9942a;
     }
     .visitor-card.status-left {
       background: var(--left-bg);
+      border-color: #dde2e9;
       color: var(--left-text);
-      opacity: 0.85;
-      border-left: 4px solid #9aa4b2;
+      box-shadow: none;
+      border-left: 3.5px solid #a7b0bd;
     }
 
-    .visitor-top {
+    /* 1行目: 時刻・名前・種別・右側にステータス&操作 */
+    .visitor-row-top {
       display: flex;
-      justify-content: space-between;
       align-items: center;
+      justify-content: space-between;
       gap: 10px;
-      flex-wrap: wrap;
     }
-    .visitor-main-left {
+    .visitor-identity {
       display: flex;
       align-items: center;
       gap: 8px;
-      flex-wrap: wrap;
       min-width: 0;
+      flex-wrap: wrap;
+    }
+    .visitor-time {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--accent);
+      font-variant-numeric: tabular-nums;
+      letter-spacing: 0.01em;
+      min-width: 44px;
+      flex: 0 0 auto;
+    }
+    .visitor-time.is-approx {
+      font-size: 12px;
+      color: var(--accent);
+      background: var(--accent-soft);
+      padding: 1px 6px;
+      border-radius: 5px;
+      min-width: auto;
+    }
+    .visitor-card.status-left .visitor-time {
+      color: var(--left-text);
+      background: transparent;
     }
     .badge-return-time {
       display: inline-flex;
       align-items: center;
-      justify-content: center;
-      padding: 1px 6px;
-      border-radius: 6px;
-      font-size: 11px;
+      padding: 1px 5px;
+      border-radius: 5px;
+      font-size: 10px;
       font-weight: 800;
-      letter-spacing: 0.02em;
-      color: #7a4600;
-      background: #fffdf7;
-      border: 1.5px solid #c9862b;
-      line-height: 1.35;
+      color: #8c5500;
+      background: #fff3db;
+      line-height: 1.3;
       flex: 0 0 auto;
-    }
-    .visitor-time {
-      font-size: 15px;
-      font-weight: 800;
-      color: var(--accent);
-      min-width: 58px;
-    }
-    .visitor-time.is-approx {
-      font-size: 13px;
-      padding: 1px 7px;
-      border-radius: 6px;
-      background: var(--accent-soft);
     }
     .visitor-name {
       font-size: 16px;
       font-weight: 700;
       color: var(--text);
+      letter-spacing: 0.01em;
+      line-height: 1.25;
     }
+    .visitor-card.status-left .visitor-name {
+      color: #555e6b;
+    }
+
+    /* お客様種別: 新規だけ強く強調、その他は控えめ */
     .ctype-badge {
       display: inline-flex;
       align-items: center;
-      padding: 2px 8px;
-      border-radius: 6px;
-      font-size: 11px;
+      padding: 2px 7px;
+      border-radius: 5px;
+      font-size: 10.5px;
       font-weight: 700;
-      border: 1px solid var(--border);
+      line-height: 1.3;
       background: var(--surface);
-      color: var(--text);
-      line-height: 1.35;
+      color: var(--muted);
     }
     .ctype-badge.ctype-new {
       background: #c92a2a;
       color: #ffffff;
-      border-color: #9e1b1b;
       font-weight: 800;
-      box-shadow: 0 1px 3px rgba(201, 42, 42, 0.28);
+      letter-spacing: 0.02em;
+      box-shadow: 0 1px 2px rgba(201, 42, 42, 0.25);
     }
     .ctype-badge.ctype-non-cpo {
-      background: #e9eef5;
-      color: #374151;
-      border-color: #b6c2d1;
+      background: #e9eef4;
+      color: #4b5563;
     }
-    .purpose-inline {
+
+    .badge-cpo {
       display: inline-flex;
       align-items: center;
-      padding: 2px 8px;
-      border-radius: 6px;
-      font-size: 11px;
+      padding: 1px 6px;
+      border-radius: 5px;
+      font-size: 10.5px;
       font-weight: 700;
-      border: 1px solid var(--border);
-      background: var(--panel);
-      color: var(--text);
-      line-height: 1.35;
+      background: var(--ok-bg);
+      color: var(--ok);
+      line-height: 1.3;
     }
+
     .visitor-actions {
       display: flex;
-      gap: 6px;
       align-items: center;
-      flex-wrap: wrap;
+      gap: 4px;
+      flex: 0 0 auto;
     }
-    .visitor-summary-line {
+
+    /* 2行目: 目的・車種・担当を枠なしのテキスト＆細アイコンで整理 */
+    .visitor-row-meta {
       display: flex;
-      flex-wrap: wrap;
       align-items: center;
-      gap: 8px;
-      font-size: 13px;
+      flex-wrap: wrap;
+      gap: 6px 12px;
+      padding-left: 52px;
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+    @media (max-width: 480px) {
+      .visitor-row-meta {
+        padding-left: 0;
+        gap: 5px 10px;
+      }
+    }
+    .meta-purpose {
+      font-weight: 700;
       color: var(--text);
     }
-    .summary-item {
+    .visitor-card.status-left .meta-purpose {
+      color: var(--left-text);
+    }
+    .meta-item {
       display: inline-flex;
       align-items: center;
       gap: 4px;
-      padding: 2px 8px;
-      border-radius: 7px;
-      background: var(--surface);
-      font-weight: 600;
-    }
-    .visitor-card.status-stay .summary-item {
-      background: rgba(255, 255, 255, 0.78);
-    }
-    .summary-label {
-      font-size: 11px;
-      font-weight: 500;
       color: var(--muted);
+      font-variant-numeric: tabular-nums;
     }
-    .summary-sep {
-      color: var(--muted);
-      font-weight: 500;
-      margin: 0 2px;
+    .meta-item svg {
+      flex: 0 0 auto;
+      color: var(--subtle);
     }
-    .summary-muted {
-      color: var(--muted);
-      font-size: 12px;
+    .meta-dot {
+      color: #c7ced8;
+      font-size: 10px;
+      user-select: none;
     }
+    .meta-staff-sep {
+      color: #c7ced8;
+      margin: 0 1px;
+    }
+
     .visitor-detail-box {
       border-top: 1px dashed var(--border);
       padding-top: 8px;
+      margin-top: 2px;
       display: grid;
-      gap: 5px;
+      gap: 4px;
       font-size: 12px;
       color: var(--muted);
+      font-variant-numeric: tabular-nums;
     }
     .caret-btn.is-open svg {
       transform: rotate(180deg);
@@ -330,9 +371,9 @@
     .chip {
       display: inline-flex;
       align-items: center;
-      padding: 2px 8px;
+      padding: 4px 10px;
       border-radius: 999px;
-      font-size: 11px;
+      font-size: 12px;
       border: 1px solid var(--border);
       background: var(--surface);
       color: var(--text);
@@ -347,40 +388,43 @@
       font-weight: 600;
     }
 
+    /* ステータスボタン（ここだけ明確なピル/枠で操作性を確保） */
     .status-badge-btn {
       display: inline-flex;
       align-items: center;
-      gap: 4px;
-      border-radius: 7px;
-      padding: 2px 8px;
+      gap: 3px;
+      border-radius: 999px;
+      padding: 3px 9px;
       font-size: 11px;
       font-weight: 700;
       cursor: pointer;
       border: 1px solid var(--border);
-      background: var(--surface);
+      background: var(--panel);
       color: var(--muted);
       touch-action: manipulation;
+      white-space: nowrap;
+      line-height: 1.3;
     }
     .status-badge-btn.st-stay {
       background: var(--ok-bg);
       color: var(--ok);
-      border-color: #9fd4b6;
+      border-color: #a4d6b9;
     }
     .status-badge-btn.st-outing {
-      background: #ffe8bd;
+      background: #ffefd1;
       color: var(--outing-text);
-      border-color: var(--outing-border);
+      border-color: #e6ba73;
     }
     .status-badge-btn.st-left {
-      background: #d8dde5;
+      background: #dfe4ec;
       color: #4f5866;
-      border-color: #b7c0cd;
+      border-color: #c2cad6;
     }
 
     .status-menu {
       position: absolute;
       top: 44px;
-      left: 14px;
+      right: 14px;
       z-index: 30;
       display: flex;
       flex-wrap: wrap;
@@ -389,7 +433,7 @@
       border-radius: 12px;
       background: var(--panel);
       border: 1px solid var(--border);
-      box-shadow: 0 8px 24px rgba(24, 27, 32, 0.16);
+      box-shadow: 0 10px 28px rgba(24, 27, 32, 0.14);
     }
 
     .master-chip {
@@ -433,15 +477,6 @@
       display: flex;
       flex-wrap: wrap;
       gap: 6px;
-    }
-    .badge-cpo {
-      background: var(--ok-bg);
-      color: var(--ok);
-      border: 1px solid #9fd4b6;
-      border-radius: 6px;
-      padding: 2px 7px;
-      font-size: 11px;
-      font-weight: 700;
     }
 
     .modal-backdrop {
@@ -944,6 +979,13 @@
         { value: '外出', label: '外出中' },
         { value: '退店', label: '退店' }
       ];
+
+      const ICONS = {
+        car: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M14 16H9m10 0h3v-3.15a1 1 0 0 0-.84-.99L16 11l-2.7-3.6a1 1 0 0 0-.8-.4H5.24a2 2 0 0 0-1.8 1.1l-.8 1.63A6 6 0 0 0 2 12.42V16h2"/><circle cx="6.5" cy="16.5" r="2.5"/><circle cx="16.5" cy="16.5" r="2.5"/></svg>',
+        user: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M20 21a8 8 0 0 0-16 0"/></svg>',
+        edit: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>',
+        chevronDown: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>'
+      };
 
       const SCHEDULED_SLOTS = (() => {
         const list = [
@@ -1653,18 +1695,20 @@
           const outingText = formatOutingText(r);
           const purposesText = formatPurposeDisplay(r);
 
-          const vehicleLabelPrefix = isReturn ? '戻り車種:' : '来店車種:';
-          let vehicleCombined = '';
+          let vehicleText = '';
           if (isReturn) {
-            const outingVehicle = getOutingVehicleText(r);
-            vehicleCombined = escapeHtml(outingVehicle);
+            vehicleText = escapeHtml(getOutingVehicleText(r));
           } else {
-            const vehicleText = r.vehicleLabel || '車種未設定';
+            const vLabel = r.vehicleLabel || '車種未設定';
             const plateNumberOnly = r.plateNumber || '';
-            vehicleCombined = plateNumberOnly
-              ? `${escapeHtml(vehicleText)}<span class="summary-sep">:</span>${escapeHtml(plateNumberOnly)}`
-              : escapeHtml(vehicleText);
+            vehicleText = plateNumberOnly
+              ? `${escapeHtml(vLabel)} ${escapeHtml(plateNumberOnly)}`
+              : escapeHtml(vLabel);
           }
+
+          const staffText = (r.sc || r.serviceStaff)
+            ? `${escapeHtml(r.sc || '-')}<span class="meta-staff-sep">/</span>${escapeHtml(r.serviceStaff || '-')}`
+            : '-';
 
           const isExpanded = Boolean(state.expandedIds[item.entryKey]);
           const isMenuOpen = state.statusMenuKey === item.entryKey;
@@ -1705,29 +1749,24 @@
           return `
             <div class="visitor-card ${statusClass}">
               ${menuHtml}
-              <div class="visitor-top">
-                <div class="visitor-main-left">
+              <div class="visitor-row-top">
+                <div class="visitor-identity">
                   ${showReturnBadge ? `<span class="badge-return-time" title="戻り予定">戻予</span>` : ''}
                   <span class="visitor-time ${timeInfo.isApprox ? 'is-approx' : ''}">${escapeHtml(timeInfo.text)}</span>
                   <span class="visitor-name">${escapeHtml(r.name || '名称未設定')}</span>
                   ${r.customerType ? `<span class="${getCustomerTypeClass(r.customerType)}">${escapeHtml(r.customerType)}</span>` : ''}
-                  ${purposesText ? `<span class="purpose-inline">${escapeHtml(purposesText)}</span>` : ''}
-                  <button type="button" class="status-badge-btn ${statusMeta.cls}" data-action="toggle-status-menu" data-key="${escapeHtml(item.entryKey)}" title="タップしてステータス変更">${escapeHtml(statusMeta.label)}</button>
                   ${r.cpoEligible ? `<span class="badge-cpo">CPO</span>` : ''}
                 </div>
                 <div class="visitor-actions">
-                  <button type="button" class="btn btn-sm" data-action="edit-visitor" data-id="${escapeHtml(r.id)}">編集</button>
-                  <button type="button" class="btn btn-sm btn-icon caret-btn ${isExpanded ? 'is-open' : ''}" data-action="toggle-detail" data-key="${escapeHtml(item.entryKey)}" aria-expanded="${isExpanded}" aria-label="詳細表示">
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
-                      <path d="M6 9l6 6 6-6" />
-                    </svg>
-                  </button>
+                  <button type="button" class="status-badge-btn ${statusMeta.cls}" data-action="toggle-status-menu" data-key="${escapeHtml(item.entryKey)}" title="タップしてステータス変更">${escapeHtml(statusMeta.label)}</button>
+                  <button type="button" class="btn btn-sm btn-icon btn-ghost" data-action="edit-visitor" data-id="${escapeHtml(r.id)}" aria-label="編集" title="編集">${ICONS.edit}</button>
+                  <button type="button" class="btn btn-sm btn-icon btn-ghost caret-btn ${isExpanded ? 'is-open' : ''}" data-action="toggle-detail" data-key="${escapeHtml(item.entryKey)}" aria-expanded="${isExpanded}" aria-label="詳細表示">${ICONS.chevronDown}</button>
                 </div>
               </div>
-              <div class="visitor-summary-line">
-                <span class="summary-item"><span class="summary-label">${vehicleLabelPrefix}</span>${vehicleCombined}</span>
-                <span class="summary-muted">SC: ${escapeHtml(r.sc || '-')}</span>
-                <span class="summary-muted">SV: ${escapeHtml(r.serviceStaff || '-')}</span>
+              <div class="visitor-row-meta">
+                ${purposesText ? `<span class="meta-purpose">${escapeHtml(purposesText)}</span>` : ''}
+                <span class="meta-item" title="${isReturn ? '戻り車種' : '来店車種'}">${ICONS.car}<span>${vehicleText}</span></span>
+                <span class="meta-item" title="担当SC / SV">${ICONS.user}<span>${staffText}</span></span>
               </div>
               <div class="visitor-detail-box" ${isExpanded ? '' : 'hidden'}>
                 ${detailLines.map((line) => `<div>${escapeHtml(line)}</div>`).join('')}
