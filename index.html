@@ -1489,4 +1489,2280 @@
           </div>
         </div>
 
-        <label>品目名
+        <label>品目名 <input type="text" id="giftItemName" required placeholder="例：スマートキーケース（和彩色）Lタイプ" /></label>
+
+        <div class="form-grid">
+          <label>カラー
+            <input type="text" id="giftItemColor" placeholder="例：和彩色 / 未確認" />
+          </label>
+          <label>サイズ
+            <input type="text" id="giftItemSize" placeholder="例：W45×H80×D18mm" />
+          </label>
+        </div>
+
+        <div class="form-grid">
+          <label>シーズン・期
+            <select id="giftItemSeasonSelect">
+              <option value="2026-27 AW">2026-27 AW</option>
+              <option value="2026 SS">2026 SS</option>
+              <option value="2025-26 AW">2025-26 AW</option>
+              <option value="2025 SS">2025 SS</option>
+              <option value="2024-25 AW">2024-25 AW</option>
+              <option value="通年">通年</option>
+              <option value="__CUSTOM__">その他（手入力）</option>
+            </select>
+          </label>
+          <label id="giftItemSeasonCustomWrap" hidden>シーズン・期（手入力）
+            <input type="text" id="giftItemSeasonCustom" placeholder="例：2024 SS / 特別企画" />
+          </label>
+        </div>
+
+        <div class="form-grid">
+          <label>現在在庫数 <input type="number" id="giftItemStock" min="0" step="1" required /></label>
+          <label>アラート閾値 <input type="number" id="giftItemAlert" min="0" step="1" value="3" /></label>
+        </div>
+        <label>メモ（任意） <input type="text" id="giftItemNote" placeholder="例：カラー展開・保管場所など" /></label>
+      </div>
+      <div style="display:flex; justify-content:space-between; gap:8px;">
+        <button type="button" id="deleteGiftItemBtn" class="btn btn-danger" hidden>削除</button>
+        <div style="display:flex; gap:8px; margin-left:auto;">
+          <button type="button" class="btn" data-action="close-gift-item-modal">キャンセル</button>
+          <button type="submit" class="btn btn-primary">保存</button>
+        </div>
+      </div>
+    </form>
+  </div>
+
+  <!-- 在庫 入出庫・お渡しモーダル -->
+  <div id="giftStockModalBackdrop" class="modal-backdrop" hidden>
+    <form id="giftStockForm" class="modal modal-sm">
+      <div class="toolbar" style="margin:0;">
+        <strong id="giftStockModalTitle">出庫（お渡し）記録</strong>
+        <button type="button" class="btn btn-sm" data-action="close-gift-stock-modal">閉じる</button>
+      </div>
+      <div class="form-section">
+        <div style="font-size:14px; font-weight:700;" id="giftStockTargetName"></div>
+        <div class="form-grid">
+          <label>お渡し・処理日 <span class="req-mark">*</span> <input type="date" id="giftStockDate" required /></label>
+          <label>数量 <span class="req-mark">*</span> <input type="number" id="giftStockQty" min="1" step="1" value="1" required /></label>
+        </div>
+        <div class="form-grid">
+          <label id="giftStockStaffLabel">担当SC（誰が） <span class="req-mark">*</span>
+            <select id="giftStockStaff"></select>
+          </label>
+          <label id="giftStockReasonLabel">お渡し区分
+            <select id="giftStockReason">
+              <option value="成約記念">成約記念</option>
+              <option value="紹介御礼">紹介御礼</option>
+              <option value="店頭販売">店頭販売</option>
+              <option value="その他">その他</option>
+            </select>
+          </label>
+        </div>
+        <label id="giftStockPartnerLabel">お客様名（誰に） <span class="req-mark">*</span>
+          <input type="text" id="giftStockPartner" placeholder="例：山田 太郎様" />
+        </label>
+        <label>備考（紹介元・納車日など）
+          <input type="text" id="giftStockMemo" placeholder="例：〇〇様からのご紹介 / 追加発注分" />
+        </label>
+        <label class="check-inline" id="giftStockConfirmCheckWrap">
+          <input type="checkbox" id="giftStockConfirmCheck" />
+          在庫台帳に記録し、無断持ち出し防止の履歴を残すことに同意します
+        </label>
+      </div>
+      <div style="display:flex; justify-content:flex-end; gap:8px;">
+        <button type="button" class="btn" data-action="close-gift-stock-modal">キャンセル</button>
+        <button type="submit" class="btn btn-primary" id="giftStockSubmitBtn">記録する</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- 積載車 / プロボックス予約モーダル -->
+  <div id="bookingModalBackdrop" class="modal-backdrop" hidden>
+    <form id="bookingForm" class="modal modal-sm">
+      <div class="toolbar" style="margin:0;">
+        <strong id="bookingModalTitle">車両予約追加</strong>
+        <button type="button" class="btn btn-sm" data-action="close-booking-modal">閉じる</button>
+      </div>
+      <div class="form-section">
+        <div class="form-grid">
+          <label>車両
+            <select id="bookingVehicle" required>
+              <option value="積載車">積載車</option>
+              <option value="プロボックス">プロボックス</option>
+            </select>
+          </label>
+          <label>予約日 <input type="date" id="bookingDate" required /></label>
+        </div>
+        <div class="form-grid">
+          <label>開始時間 <input type="time" id="bookingStartTime" /></label>
+          <label>終了時間 <input type="time" id="bookingEndTime" /></label>
+        </div>
+        <label class="check-inline">
+          <input type="checkbox" id="bookingAllDay" />
+          終日利用
+        </label>
+        <div class="form-grid">
+          <label>担当者 <select id="bookingStaff"></select></label>
+          <label>ステータス
+            <select id="bookingStatus">
+              <option value="予約中">予約中</option>
+              <option value="使用中">使用中</option>
+              <option value="完了">完了</option>
+            </select>
+          </label>
+        </div>
+        <label>用途・行先・メモ <textarea id="bookingNote" rows="2" placeholder="例：〇〇様宅 引取 / 福井陸運支局"></textarea></label>
+        <div id="bookingModalConflict" class="alert-box" hidden></div>
+      </div>
+      <div style="display:flex; justify-content:space-between; gap:8px;">
+        <button type="button" id="deleteBookingBtn" class="btn btn-danger" hidden>削除</button>
+        <div style="display:flex; gap:8px; margin-left:auto;">
+          <button type="button" class="btn" data-action="close-booking-modal">キャンセル</button>
+          <button type="submit" class="btn btn-primary">保存</button>
+        </div>
+      </div>
+    </form>
+  </div>
+
+  <!-- マスタ・データ管理モーダル -->
+  <div id="masterModalBackdrop" class="modal-backdrop" hidden>
+    <div class="modal">
+      <div class="toolbar" style="margin:0;">
+        <strong>マスタ設定・データ管理</strong>
+        <button type="button" class="btn btn-sm" data-action="close-master-modal">閉じる</button>
+      </div>
+      <div id="masterSections" style="display:grid; gap:12px;"></div>
+      <div class="form-section">
+        <div class="section-title">データバックアップ・復元（JSON）</div>
+        <div class="backup-row">
+          <button type="button" class="btn btn-sm" data-action="export-backup">JSONバックアップ保存</button>
+          <button type="button" class="btn btn-sm" data-action="trigger-import-backup">JSONから復元</button>
+          <button type="button" class="btn btn-sm" data-action="load-sample-data">サンプルデータ投入</button>
+          <button type="button" class="btn btn-sm btn-danger" data-action="confirm-clear-all">全データ初期化</button>
+          <input type="file" id="importBackupInput" accept="application/json,.json" hidden />
+        </div>
+        <span class="meta-row">すべてのデータはブラウザ内（localStorage）に保存されます。定期的なJSON保存をおすすめします。</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- 共通確認モーダル -->
+  <div id="confirmModalBackdrop" class="modal-backdrop" hidden>
+    <div class="modal modal-sm">
+      <strong id="confirmModalTitle" style="font-size:15px;">確認</strong>
+      <p id="confirmModalMessage" style="margin:0; font-size:13.5px; color:var(--muted);"></p>
+      <div style="display:flex; justify-content:flex-end; gap:8px;">
+        <button type="button" class="btn" data-action="cancel-confirm">キャンセル</button>
+        <button type="button" class="btn btn-danger-solid" data-action="accept-confirm" id="confirmModalOkBtn">実行する</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast-wrap" id="toastWrap"></div>
+
+  <script>
+    (function () {
+      const STORAGE_KEYS = {
+        data: 'data_v1',
+        master: 'master_v1',
+        giftItems: 'gift_items_v1',
+        giftLogs: 'gift_logs_v1',
+        giftStockLogs: 'gift_stock_logs_v1',
+        vehicleBookings: 'vehicle_bookings_v1'
+      };
+
+      const DEFAULT_MASTER = {
+        scStaff: [
+          '海岸', '杉本', '渡邊', '宮田', '高田', '戸田',
+          '大竹', '清水', '恩地', '西正', '木下', '河合'
+        ],
+        serviceStaff: [
+          '鳥山', '林', '高島', '高棹', '宇野', '兄父', '高山', '吉田', '生田'
+        ],
+        lexusModels: [
+          'UX', 'NX', 'RX', 'RZ', 'LBX', 'LX', 'GX', 'LM',
+          'ES', 'IS', 'LS', 'LC', 'RC',
+          'CT（生産終了）', 'HS（生産終了）', 'GS（生産終了）', 'SC（生産終了）', 'LFA（生産終了）'
+        ],
+        serviceLoanerModels: ['CT', 'UX', 'ES', 'HS', 'NX', 'RX', 'IS'],
+        demoLoanerModels: ['NX', 'RX', 'UX', 'LBX', 'LS', 'ES', 'IS', 'LX', 'GX', 'LM']
+      };
+
+      const SEASON_PRESETS = [
+        '2026-27 AW',
+        '2026 SS',
+        '2025-26 AW',
+        '2025 SS',
+        '2024-25 AW',
+        '通年'
+      ];
+
+      // 2026-27 AW カタログ候補（キーリング / キーケース / タオル / ハンカチ）
+      const COLLECTION_26AW_PRESETS = [
+        {
+          group: 'キーケース',
+          name: 'スマートキーケース（和彩色）Lタイプ',
+          color: '和彩色（要確認）',
+          size: 'W45×H80×D18mm',
+          season: '2026-27 AW',
+          note: '公式26AW掲載候補'
+        },
+        {
+          group: 'キーリング',
+          name: 'キーリング（トリオンラグーン）',
+          color: '',
+          size: '',
+          season: '2026-27 AW',
+          note: '公式26AW掲載候補（カラー・サイズ要確認）'
+        },
+        {
+          group: 'タオル',
+          name: 'タオル（2026-27 AW 掲載確認用）',
+          color: '',
+          size: '',
+          season: '2026-27 AW',
+          note: '公式一覧からカラー・サイズを追記'
+        },
+        {
+          group: 'ハンカチ',
+          name: 'ハンカチ（2026-27 AW 掲載確認用）',
+          color: '',
+          size: '',
+          season: '2026-27 AW',
+          note: '公式一覧からカラー・サイズを追記'
+        }
+      ];
+
+      const DEFAULT_INVENTORY_ITEMS = [
+        { id: 'g_bear', category: 'gift', name: 'レクサスベア（パイロット）', color: '', size: '', season: '2026-27 AW', stock: 10, alertThreshold: 3, note: '成約プレゼント' },
+        { id: 'g_blanket', category: 'gift', name: 'ブランケット', color: '', size: '', season: '2026-27 AW', stock: 8, alertThreshold: 3, note: '成約プレゼント' },
+        { id: 'c_keycase', category: 'collection', name: 'スマートキーケース（和彩色）Lタイプ', color: '和彩色（要確認）', size: 'W45×H80×D18mm', season: '2026-27 AW', stock: 6, alertThreshold: 2, note: 'レクサスコレクション' },
+        { id: 'c_keychain', category: 'collection', name: 'キーリング（トリオンラグーン）', color: '', size: '', season: '2026-27 AW', stock: 4, alertThreshold: 2, note: 'レクサスコレクション' }
+      ];
+
+      const MASTER_META = [
+        { key: 'scStaff', label: '担当SC', placeholder: '例：山田' },
+        { key: 'serviceStaff', label: '担当サービススタッフ', placeholder: '例：佐藤' },
+        { key: 'lexusModels', label: '来店車種（レクサス）', placeholder: '例：UX300e' },
+        { key: 'serviceLoanerModels', label: 'サービス代車', placeholder: '例：LBX' },
+        { key: 'demoLoanerModels', label: '試乗車', placeholder: '例：RZ' }
+      ];
+
+      const PURPOSES = ['点検', '商談', '試乗', '納車', 'ラウンジ利用', 'その他'];
+      const STATUS_OPTIONS = [
+        { value: '', label: '来店前' },
+        { value: '滞在中', label: '滞在中' },
+        { value: '外出', label: '外出中' },
+        { value: '退店', label: '退店' }
+      ];
+      const SUBNAV_ITEMS = [
+        { view: 'reception', label: '来店管理' },
+        { view: 'summary', label: '集計・査定実績' },
+        { view: 'gifts', label: '在庫管理' },
+        { view: 'bookings', label: '車両予約' }
+      ];
+
+      const ICONS = {
+        car: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M14 16H9m10 0h3v-3.15a1 1 0 0 0-.84-.99L16 11l-2.7-3.6a1 1 0 0 0-.8-.4H5.24a2 2 0 0 0-1.8 1.1l-.8 1.63A6 6 0 0 0 2 12.42V16h2"/><circle cx="6.5" cy="16.5" r="2.5"/><circle cx="16.5" cy="16.5" r="2.5"/></svg>',
+        user: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M20 21a8 8 0 0 0-16 0"/></svg>',
+        edit: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>',
+        chevronDown: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>'
+      };
+
+      const SCHEDULED_SLOTS = (() => {
+        const list = [
+          { value: '', label: '時間未定' },
+          { value: 'AM', label: 'AM' },
+          { value: 'PM', label: 'PM' }
+        ];
+        for (let mins = 8 * 60 + 30; mins <= 20 * 60; mins += 30) {
+          const h = String(Math.floor(mins / 60)).padStart(2, '0');
+          const m = String(mins % 60).padStart(2, '0');
+          const hhmm = `${h}:${m}`;
+          list.push({ value: hhmm, label: hhmm });
+        }
+        list.push({ value: 'CUSTOM', label: 'その他（手入力）' });
+        return list;
+      })();
+
+      const state = {
+        currentView: 'home',
+        editingId: null,
+        selectedPurposes: [],
+        testDriveModels: [''],
+        expandedIds: {},
+        statusMenuKey: null,
+        summaryPeriod: 'all',
+        giftTab: 'gift',
+        selectedSheetItemId: '',
+        editingGiftId: null,
+        stockAction: null,
+        editingBookingId: null,
+        confirmCallback: null
+      };
+
+      function escapeHtml(str) {
+        return String(str ?? '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      function loadJson(key, fallback) {
+        try {
+          const raw = localStorage.getItem(key);
+          return raw ? JSON.parse(raw) : fallback;
+        } catch {
+          return fallback;
+        }
+      }
+      function saveJson(key, value) {
+        try {
+          localStorage.setItem(key, JSON.stringify(value));
+          return true;
+        } catch {
+          return false;
+        }
+      }
+
+      function showToast(message, type = '') {
+        const wrap = document.getElementById('toastWrap');
+        if (!wrap) return;
+        const el = document.createElement('div');
+        el.className = `toast ${type === 'error' ? 'is-error' : type === 'ok' ? 'is-ok' : ''}`;
+        el.textContent = message;
+        wrap.appendChild(el);
+        setTimeout(() => el.remove(), 2600);
+      }
+
+      function openConfirm(title, message, okLabel, onAccept) {
+        document.getElementById('confirmModalTitle').textContent = title;
+        document.getElementById('confirmModalMessage').textContent = message;
+        document.getElementById('confirmModalOkBtn').textContent = okLabel || '実行する';
+        state.confirmCallback = onAccept;
+        const bd = document.getElementById('confirmModalBackdrop');
+        bd.hidden = false;
+        bd.style.display = 'flex';
+      }
+
+      function closeConfirm() {
+        const bd = document.getElementById('confirmModalBackdrop');
+        bd.hidden = true;
+        bd.style.display = 'none';
+        state.confirmCallback = null;
+      }
+
+      function nowTimeHHMM() {
+        const d = new Date();
+        return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+      }
+      function todayYYYYMMDD() {
+        const d = new Date();
+        return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+      }
+      function shiftDate(dateStr, deltaDays) {
+        const base = dateStr ? new Date(`${dateStr}T00:00:00`) : new Date();
+        base.setDate(base.getDate() + deltaDays);
+        return `${base.getFullYear()}-${String(base.getMonth() + 1).padStart(2, '0')}-${String(base.getDate()).padStart(2, '0')}`;
+      }
+      function formatDateJp(dateStr) {
+        if (!dateStr) return '';
+        const d = new Date(`${dateStr}T00:00:00`);
+        const w = ['日', '月', '火', '水', '木', '金', '土'][d.getDay()];
+        return `${d.getFullYear()}/${d.getMonth() + 1}/${d.getDate()}(${w})`;
+      }
+
+      function ensureMaster() {
+        const existing = loadJson(STORAGE_KEYS.master, null) || {};
+        let changed = false;
+        const master = {};
+        Object.keys(DEFAULT_MASTER).forEach((k) => {
+          if (Array.isArray(existing[k])) {
+            master[k] = existing[k];
+          } else {
+            master[k] = [...DEFAULT_MASTER[k]];
+            changed = true;
+          }
+        });
+        if (changed) saveJson(STORAGE_KEYS.master, master);
+        return master;
+      }
+
+      function ensureGiftItems() {
+        const raw = loadJson(STORAGE_KEYS.giftItems, null);
+        if (!Array.isArray(raw)) {
+          saveJson(STORAGE_KEYS.giftItems, DEFAULT_INVENTORY_ITEMS);
+          return [...DEFAULT_INVENTORY_ITEMS];
+        }
+        let changed = false;
+        const normalized = raw.map((item) => {
+          const cat = item.category === 'collection' ? 'collection' : 'gift';
+          if (item.category !== cat || item.season === undefined || item.color === undefined || item.size === undefined) {
+            changed = true;
+          }
+          return {
+            ...item,
+            category: cat,
+            color: item.color ?? '',
+            size: item.size ?? '',
+            season: item.season || (cat === 'collection' ? '2026-27 AW' : '通年'),
+            alertThreshold: Number(item.alertThreshold ?? 3),
+            stock: Number(item.stock ?? 0)
+          };
+        });
+        if (changed) saveJson(STORAGE_KEYS.giftItems, normalized);
+        return normalized;
+      }
+
+      function isLogIncomplete(log) {
+        if (log.type !== 'out') return false;
+        return !String(log.staff || '').trim() || !String(log.partner || '').trim();
+      }
+
+      function categoryLabel(cat) {
+        return cat === 'collection' ? 'レクサスコレクション' : '成約プレゼント';
+      }
+
+      function renderSubnavs(activeView) {
+        SUBNAV_ITEMS.forEach((item) => {
+          const el = document.getElementById(`subnav-${item.view}`);
+          if (!el) return;
+          el.innerHTML = SUBNAV_ITEMS.map((t) =>
+            `<button type="button" class="subnav-tab ${t.view === activeView ? 'active' : ''}" data-view="${t.view}">${t.label}</button>`
+          ).join('');
+        });
+      }
+
+      function renderTestDriveList() {
+        const listEl = document.getElementById('testDriveList');
+        if (!listEl) return;
+        const master = ensureMaster();
+        const models = master.demoLoanerModels || [];
+        if (!Array.isArray(state.testDriveModels) || !state.testDriveModels.length) {
+          state.testDriveModels = [''];
+        }
+        listEl.innerHTML = state.testDriveModels.map((val, idx) => {
+          const options = ['<option value="">選択してください</option>']
+            .concat(models.map((m) => `<option value="${escapeHtml(m)}" ${val === m ? 'selected' : ''}>${escapeHtml(m)}</option>`))
+            .join('');
+          const removeBtn = state.testDriveModels.length > 1
+            ? `<button type="button" class="btn btn-danger btn-sm" data-action="remove-test-drive" data-index="${idx}">削除</button>`
+            : '';
+          return `
+            <div class="test-drive-row">
+              <select class="test-drive-select" data-index="${idx}">${options}</select>
+              ${removeBtn}
+            </div>
+          `;
+        }).join('');
+      }
+
+      function initSelects() {
+        const master = ensureMaster();
+        const fill = (id, list, includeAll, allLabel) => {
+          const el = document.getElementById(id);
+          if (!el) return;
+          const prev = el.value;
+          const head = includeAll ? `<option value="">${allLabel}</option>` : '<option value="">選択してください</option>';
+          el.innerHTML = head + list.map((v) => `<option value="${escapeHtml(v)}">${escapeHtml(v)}</option>`).join('');
+          if (prev && list.includes(prev)) el.value = prev;
+        };
+        fill('visitorSc', master.scStaff, false);
+        fill('visitorServiceStaff', master.serviceStaff, false);
+        fill('filterSc', master.scStaff, true, '全SC');
+        fill('filterServiceStaff', master.serviceStaff, true, '全SV');
+        fill('serviceLoanerModel', master.serviceLoanerModels, false);
+        fill('demoLoanerModel', master.demoLoanerModels, false);
+        fill('giftStockStaff', master.scStaff, false);
+
+        const bookingStaffEl = document.getElementById('bookingStaff');
+        if (bookingStaffEl) {
+          const prev = bookingStaffEl.value;
+          bookingStaffEl.innerHTML =
+            '<option value="">選択してください</option>' +
+            `<optgroup label="SC">${master.scStaff.map((v) => `<option value="${escapeHtml(v)}">${escapeHtml(v)}</option>`).join('')}</optgroup>` +
+            `<optgroup label="サービス">${master.serviceStaff.map((v) => `<option value="${escapeHtml(v)}">${escapeHtml(v)}</option>`).join('')}</optgroup>`;
+          if (prev) bookingStaffEl.value = prev;
+        }
+
+        const slotSel = document.getElementById('visitorScheduledSlot');
+        if (slotSel && !slotSel.options.length) {
+          slotSel.innerHTML = SCHEDULED_SLOTS.map(
+            (s) => `<option value="${escapeHtml(s.value)}">${escapeHtml(s.label)}</option>`
+          ).join('');
+        }
+
+        const vSel = document.getElementById('visitorVehicleSelect');
+        if (vSel) {
+          const prev = vSel.value;
+          vSel.innerHTML =
+            '<option value="">選択してください</option>' +
+            master.lexusModels.map((m) => `<option value="LEXUS:${escapeHtml(m)}">${escapeHtml(m)}</option>`).join('') +
+            '<option value="OTHER">その他</option>';
+          if (prev) vSel.value = prev;
+        }
+
+        const yearSel = document.getElementById('appraisalYear');
+        if (yearSel && !yearSel.options.length) {
+          const currentYear = new Date().getFullYear();
+          const opts = ['<option value="">選択してください</option>'];
+          for (let y = currentYear; y >= 1989; y--) {
+            const era = y >= 2019 ? `R${y - 2018}` : `H${y - 1988}`;
+            opts.push(`<option value="${era}(${y})">${era}(${y})</option>`);
+          }
+          yearSel.innerHTML = opts.join('');
+        }
+
+        const chipWrap = document.getElementById('purposeChips');
+        if (chipWrap && !chipWrap.children.length) {
+          chipWrap.innerHTML = PURPOSES.map(
+            (p) => `<button type="button" class="chip" data-purpose="${p}">${p}</button>`
+          ).join('');
+        }
+
+        renderTestDriveList();
+      }
+
+      /* Home Portal */
+      function renderHome() {
+        const today = todayYYYYMMDD();
+        const rows = loadJson(STORAGE_KEYS.data, []);
+        const todayRows = rows.filter((r) => r.date === today || (r.status === '外出' && r.returnDate === today));
+        const stayCount = todayRows.filter((r) => r.status === '滞在中').length;
+        const outCount = todayRows.filter((r) => r.status === '外出').length;
+        const newCount = todayRows.filter((r) => r.customerType === '新規').length;
+        const cpoCount = rows.filter((r) => r.cpoEligible).length;
+
+        const gifts = ensureGiftItems();
+        const logs = loadJson(STORAGE_KEYS.giftStockLogs, []);
+        const lowGifts = gifts.filter((g) => Number(g.stock) <= Number(g.alertThreshold ?? 3)).length;
+        const incompleteLogs = logs.filter(isLogIncomplete).length;
+
+        const bookings = loadJson(STORAGE_KEYS.vehicleBookings, []);
+        const activeBookings = bookings.filter((b) => b.status !== '完了').length;
+
+        document.getElementById('homeTodayLabel').textContent = `${formatDateJp(today)} の状況`;
+        document.getElementById('homeHeroStats').innerHTML = `
+          <div class="hero-stat"><div class="hero-stat-num">${todayRows.length}</div><div class="hero-stat-lbl">本日予定</div></div>
+          <div class="hero-stat"><div class="hero-stat-num">${stayCount}</div><div class="hero-stat-lbl">滞在中</div></div>
+          <div class="hero-stat"><div class="hero-stat-num">${outCount}</div><div class="hero-stat-lbl">外出中</div></div>
+          <div class="hero-stat"><div class="hero-stat-num">${newCount}</div><div class="hero-stat-lbl">本日新規</div></div>
+        `;
+
+        document.getElementById('portalCountReception').textContent = `本日 ${todayRows.length}件`;
+        document.getElementById('portalCountSummary').textContent = `CPO ${cpoCount}件`;
+        const giftBadge = document.getElementById('portalCountGifts');
+        if (incompleteLogs > 0 || lowGifts > 0) {
+          const parts = [];
+          if (incompleteLogs > 0) parts.push(`未記入${incompleteLogs}`);
+          if (lowGifts > 0) parts.push(`残少${lowGifts}`);
+          giftBadge.textContent = parts.join(' / ');
+          giftBadge.classList.add('is-alert');
+        } else {
+          giftBadge.textContent = `${gifts.length}種`;
+          giftBadge.classList.remove('is-alert');
+        }
+        document.getElementById('portalCountBookings').textContent = `未完了 ${activeBookings}件`;
+      }
+
+      /* Visitor modal UI sync */
+      function syncScheduledCustomUi() {
+        const slot = document.getElementById('visitorScheduledSlot')?.value || '';
+        const wrap = document.getElementById('scheduledCustomWrap');
+        if (!wrap) return;
+        const show = slot === 'CUSTOM';
+        wrap.hidden = !show;
+        wrap.style.display = show ? '' : 'none';
+      }
+
+      function renderPurposeChips() {
+        document.querySelectorAll('#purposeChips .chip').forEach((btn) => {
+          btn.classList.toggle('active', state.selectedPurposes.includes(btn.dataset.purpose));
+        });
+        const hasTestDrive = state.selectedPurposes.includes('試乗');
+        const tdWrap = document.getElementById('testDriveWrap');
+        tdWrap.hidden = !hasTestDrive;
+        tdWrap.style.display = hasTestDrive ? 'grid' : 'none';
+        if (hasTestDrive) renderTestDriveList();
+
+        const hasOther = state.selectedPurposes.includes('その他');
+        const otherWrap = document.getElementById('purposeOtherWrap');
+        otherWrap.hidden = !hasOther;
+        otherWrap.style.display = hasOther ? '' : 'none';
+
+        const hasMaint = state.selectedPurposes.includes('点検');
+        const maintWrap = document.getElementById('maintenanceDetailWrap');
+        maintWrap.hidden = !hasMaint;
+        maintWrap.style.display = hasMaint ? '' : 'none';
+        syncMaintenanceOtherUi();
+      }
+
+      function syncMaintenanceOtherUi() {
+        const maintType = document.getElementById('maintenanceType')?.value || '';
+        const otherWrap = document.getElementById('maintenanceOtherWrap');
+        const show = maintType === 'その他';
+        otherWrap.hidden = !show;
+        otherWrap.style.display = show ? '' : 'none';
+      }
+
+      function syncVehicleUi() {
+        const val = document.getElementById('visitorVehicleSelect')?.value || '';
+        const wrap = document.getElementById('manualVehicleWrap');
+        const show = val === 'OTHER';
+        wrap.hidden = !show;
+        wrap.style.display = show ? '' : 'none';
+        evaluateCpo();
+      }
+
+      function syncPlateOfficeUi() {
+        const val = document.getElementById('plateOfficeSelect')?.value || '福井';
+        const wrap = document.getElementById('plateOfficeCustomWrap');
+        const show = val === 'OTHER';
+        wrap.hidden = !show;
+        wrap.style.display = show ? '' : 'none';
+      }
+
+      function parseYearFromEra(str) {
+        const m = String(str || '').match(/\((\d{4})\)/);
+        return m ? Number(m[1]) : null;
+      }
+
+      function evaluateCpo() {
+        const checked = Boolean(document.getElementById('appraisalCheck')?.checked);
+        const fields = document.getElementById('appraisalFields');
+        fields.hidden = !checked;
+        fields.style.display = checked ? '' : 'none';
+
+        const box = document.getElementById('cpoStatusBox');
+        if (!checked) {
+          box.textContent = '';
+          return { eligible: false, label: '' };
+        }
+        const vehicleVal = document.getElementById('visitorVehicleSelect')?.value || '';
+        const isLexus = vehicleVal.startsWith('LEXUS:');
+        const regYear = parseYearFromEra(document.getElementById('appraisalYear')?.value || '');
+        const kmRaw = (document.getElementById('appraisalMileage')?.value || '')
+          .replace(/[０-９]/g, (s) => String.fromCharCode(s.charCodeAt(0) - 0xfee0))
+          .replace(/[^\d]/g, '');
+        const km = kmRaw ? Number(kmRaw) : null;
+
+        if (!regYear || km === null) {
+          box.style.color = 'var(--muted)';
+          box.textContent = '初度登録と走行距離を入力するとCPO判定を表示します';
+          return { eligible: false, label: '判定待ち' };
+        }
+        const age = new Date().getFullYear() - regYear;
+        const eligible = isLexus && age <= 7 && km <= 100000;
+        if (eligible) {
+          box.style.color = 'var(--ok)';
+          box.textContent = `CPO基準クリア（レクサス・${age}年落ち・${km.toLocaleString()}km）`;
+          return { eligible: true, label: 'CPO基準クリア' };
+        }
+        const reasons = [];
+        if (!isLexus) reasons.push('非レクサス');
+        if (age > 7) reasons.push(`7年超(${age}年落ち)`);
+        if (km > 100000) reasons.push('10万km超');
+        box.style.color = 'var(--danger)';
+        box.textContent = `CPO基準外（${reasons.join(' / ')}）`;
+        return { eligible: false, label: 'CPO基準外' };
+      }
+
+      function syncStatusUi(autoFillCheckout = false) {
+        const status = document.getElementById('visitorStatus')?.value || '';
+        const outingFields = document.getElementById('outingFields');
+        const checkoutWrap = document.getElementById('checkoutTimeWrap');
+        const checkoutInput = document.getElementById('checkoutTime');
+
+        const isOuting = status === '外出';
+        outingFields.hidden = !isOuting;
+        outingFields.style.display = isOuting ? '' : 'none';
+
+        const isLeft = status === '退店';
+        checkoutWrap.hidden = !isLeft;
+        checkoutWrap.style.display = isLeft ? '' : 'none';
+        if (isLeft && autoFillCheckout && !checkoutInput.value) {
+          checkoutInput.value = nowTimeHHMM();
+        }
+        syncOutingLoanerUi();
+      }
+
+      function syncOutingLoanerUi() {
+        const method = document.getElementById('outingMethod')?.value || '';
+        const showLoaner = method === '代車';
+        const loanerTypeWrap = document.getElementById('loanerTypeWrap');
+        loanerTypeWrap.hidden = !showLoaner;
+        loanerTypeWrap.style.display = showLoaner ? '' : 'none';
+
+        const lType = showLoaner ? (document.getElementById('loanerType')?.value || '') : '';
+        const toggle = (id, cond) => {
+          const el = document.getElementById(id);
+          el.hidden = !cond;
+          el.style.display = cond ? '' : 'none';
+        };
+        toggle('serviceLoanerWrap', lType === 'サービス代車');
+        toggle('demoLoanerWrap', lType === '試乗車');
+        toggle('rentalLoanerWrap', lType === 'レンタカー');
+      }
+
+      function openVisitorModal(record = null) {
+        initSelects();
+        state.editingId = record ? record.id : null;
+        document.getElementById('visitorModalTitle').textContent = record ? '受付編集' : '新規受付';
+        document.getElementById('deleteVisitorBtn').hidden = !record;
+
+        document.getElementById('visitorDate').value = record?.date || document.getElementById('filterDate').value || todayYYYYMMDD();
+
+        const savedSlot = record?.scheduledSlot ?? '';
+        const isKnownSlot = SCHEDULED_SLOTS.some((s) => s.value === savedSlot && s.value !== 'CUSTOM');
+        if (savedSlot && !isKnownSlot) {
+          document.getElementById('visitorScheduledSlot').value = 'CUSTOM';
+          document.getElementById('visitorScheduledCustomTime').value = savedSlot;
+        } else {
+          document.getElementById('visitorScheduledSlot').value = savedSlot;
+          document.getElementById('visitorScheduledCustomTime').value = '';
+        }
+        syncScheduledCustomUi();
+
+        document.getElementById('visitorTime').value = record?.visitTime || '';
+        document.getElementById('visitorSc').value = record?.sc || '';
+        document.getElementById('visitorServiceStaff').value = record?.serviceStaff || '';
+        document.getElementById('visitorName').value = record?.name || '';
+        document.getElementById('customerType').value = record?.customerType || '';
+
+        state.selectedPurposes = Array.isArray(record?.purposes) ? [...record.purposes] : [];
+        state.testDriveModels = Array.isArray(record?.testDriveModels) && record.testDriveModels.length
+          ? [...record.testDriveModels]
+          : [''];
+        document.getElementById('purposeOtherText').value = record?.purposeOtherText || '';
+        renderPurposeChips();
+        document.getElementById('maintenanceType').value = record?.maintenanceType || '';
+        document.getElementById('maintenanceOtherType').value = record?.maintenanceOtherType || '';
+        syncMaintenanceOtherUi();
+
+        document.getElementById('appraisalCheck').checked = Boolean(record?.appraisalDone);
+
+        document.getElementById('visitorVehicleSelect').value = record?.vehicleKey || '';
+        document.getElementById('manualMaker').value = record?.manualMaker || '';
+        document.getElementById('manualModel').value = record?.manualModel || '';
+        syncVehicleUi();
+
+        const office = record?.plateOffice || '福井';
+        if (office === '福井') {
+          document.getElementById('plateOfficeSelect').value = '福井';
+          document.getElementById('plateOfficeCustom').value = '';
+        } else {
+          document.getElementById('plateOfficeSelect').value = 'OTHER';
+          document.getElementById('plateOfficeCustom').value = office;
+        }
+        syncPlateOfficeUi();
+        document.getElementById('plateClass').value = record?.plateClass || '';
+        document.getElementById('plateKana').value = record?.plateKana || '';
+        document.getElementById('plateNumber').value = record?.plateNumber || '';
+
+        document.getElementById('appraisalYear').value = record?.appraisalYear || '';
+        document.getElementById('appraisalMileage').value = record?.appraisalMileage || '';
+        evaluateCpo();
+
+        document.getElementById('visitorStatus').value = record?.status || '';
+        document.getElementById('checkoutTime').value = record?.checkoutTime || '';
+        document.getElementById('outingMethod').value = record?.outingMethod || '';
+        document.getElementById('returnDate').value = record?.returnDate || '';
+        document.getElementById('returnTime').value = record?.returnTime || '';
+        document.getElementById('loanerType').value = record?.loanerType || '';
+        document.getElementById('serviceLoanerModel').value = record?.serviceLoanerModel || '';
+        document.getElementById('demoLoanerModel').value = record?.demoLoanerModel || '';
+        document.getElementById('rentalLoanerModel').value = record?.rentalLoanerModel || '';
+        document.getElementById('visitorMemo').value = record?.memo || '';
+        syncStatusUi(false);
+
+        const backdrop = document.getElementById('visitorModalBackdrop');
+        backdrop.hidden = false;
+        backdrop.style.display = 'flex';
+        backdrop.scrollTop = 0;
+      }
+
+      function closeVisitorModal() {
+        const backdrop = document.getElementById('visitorModalBackdrop');
+        backdrop.hidden = true;
+        backdrop.style.display = 'none';
+        state.editingId = null;
+      }
+
+      function saveVisitor(e) {
+        e.preventDefault();
+        const cpo = evaluateCpo();
+        const vehicleKey = document.getElementById('visitorVehicleSelect').value;
+        const vehicleLabel =
+          vehicleKey === 'OTHER'
+            ? `${document.getElementById('manualMaker').value} ${document.getElementById('manualModel').value}`.trim()
+            : vehicleKey.replace(/^LEXUS:/, '');
+
+        const plateOffice =
+          document.getElementById('plateOfficeSelect').value === 'OTHER'
+            ? document.getElementById('plateOfficeCustom').value.trim() || 'その他'
+            : '福井';
+
+        const slotVal = document.getElementById('visitorScheduledSlot').value;
+        const scheduledSlot = slotVal === 'CUSTOM'
+          ? (document.getElementById('visitorScheduledCustomTime').value || '')
+          : slotVal;
+
+        const status = document.getElementById('visitorStatus').value;
+        const purposeOtherText = state.selectedPurposes.includes('その他')
+          ? document.getElementById('purposeOtherText').value.trim()
+          : '';
+        const testDriveModels = state.selectedPurposes.includes('試乗')
+          ? state.testDriveModels.filter((m) => m)
+          : [];
+
+        const record = {
+          id: state.editingId || `v_${Date.now()}`,
+          date: document.getElementById('visitorDate').value,
+          scheduledSlot,
+          visitTime: document.getElementById('visitorTime').value,
+          sc: document.getElementById('visitorSc').value,
+          serviceStaff: document.getElementById('visitorServiceStaff').value,
+          name: document.getElementById('visitorName').value.trim(),
+          customerType: document.getElementById('customerType').value,
+          purposes: [...state.selectedPurposes],
+          testDriveModels,
+          purposeOtherText,
+          maintenanceType: document.getElementById('maintenanceType').value,
+          maintenanceOtherType: document.getElementById('maintenanceOtherType').value,
+          appraisalDone: document.getElementById('appraisalCheck').checked,
+          vehicleKey,
+          vehicleLabel,
+          manualMaker: document.getElementById('manualMaker').value,
+          manualModel: document.getElementById('manualModel').value.trim(),
+          plateOffice,
+          plateClass: document.getElementById('plateClass').value.trim(),
+          plateKana: document.getElementById('plateKana').value.trim(),
+          plateNumber: document.getElementById('plateNumber').value.trim(),
+          appraisalYear: document.getElementById('appraisalYear').value,
+          appraisalMileage: document.getElementById('appraisalMileage').value.trim(),
+          cpoEligible: cpo.eligible,
+          cpoLabel: cpo.label,
+          status,
+          checkoutTime: status === '退店' ? document.getElementById('checkoutTime').value || nowTimeHHMM() : '',
+          outingMethod: status === '外出' ? document.getElementById('outingMethod').value : '',
+          returnDate: status === '外出' ? document.getElementById('returnDate').value : '',
+          returnTime: status === '外出' ? document.getElementById('returnTime').value : '',
+          loanerType: status === '外出' ? document.getElementById('loanerType').value : '',
+          serviceLoanerModel: status === '外出' ? document.getElementById('serviceLoanerModel').value : '',
+          demoLoanerModel: status === '外出' ? document.getElementById('demoLoanerModel').value : '',
+          rentalLoanerModel: status === '外出' ? document.getElementById('rentalLoanerModel').value.trim() : '',
+          memo: document.getElementById('visitorMemo').value.trim()
+        };
+
+        const rows = loadJson(STORAGE_KEYS.data, []);
+        const idx = rows.findIndex((r) => r.id === record.id);
+        if (idx >= 0) rows[idx] = record;
+        else rows.unshift(record);
+        saveJson(STORAGE_KEYS.data, rows);
+        closeVisitorModal();
+        renderAll();
+        showToast(idx >= 0 ? '受付を更新しました' : '新規受付を保存しました', 'ok');
+      }
+
+      function updateStatusInline(id, newStatus) {
+        const rows = loadJson(STORAGE_KEYS.data, []);
+        const r = rows.find((x) => x.id === id);
+        if (!r) return;
+        r.status = newStatus;
+        if (newStatus === '滞在中' && !r.visitTime) r.visitTime = nowTimeHHMM();
+        if (newStatus === '退店' && !r.checkoutTime) r.checkoutTime = nowTimeHHMM();
+        state.statusMenuKey = null;
+        saveJson(STORAGE_KEYS.data, rows);
+        renderAll();
+        showToast(`${r.name}様のステータスを「${newStatus || '来店前'}」に変更しました`);
+      }
+
+      function getStatusMeta(status) {
+        if (status === '滞在中') return { label: '滞在中', cls: 'st-stay' };
+        if (status === '外出') return { label: '外出中', cls: 'st-outing' };
+        if (status === '退店') return { label: '退店', cls: 'st-left' };
+        return { label: '来店前', cls: '' };
+      }
+
+      function getCustomerTypeClass(customerType) {
+        if (customerType === '新規') return 'ctype-badge ctype-new';
+        if (customerType === '非CPO') return 'ctype-badge ctype-non-cpo';
+        return 'ctype-badge';
+      }
+
+      function formatPurposeDisplay(r) {
+        const list = Array.isArray(r.purposes) ? r.purposes : [];
+        if (!list.length) return '';
+        return list.map((p) => {
+          if (p === '点検') {
+            if (r.maintenanceType === 'その他') return r.maintenanceOtherType || 'その他';
+            return r.maintenanceType || '点検';
+          }
+          if (p === 'その他') return r.purposeOtherText || 'その他';
+          if (p === '試乗' && Array.isArray(r.testDriveModels) && r.testDriveModels.length) {
+            return `試乗(${r.testDriveModels.join('・')})`;
+          }
+          return p;
+        }).join('・');
+      }
+
+      function getSortKeyForTime(timeStr, slotStr) {
+        const actual = String(timeStr || '').trim();
+        if (/^\d{2}:\d{2}$/.test(actual)) return `0_${actual}`;
+        const slot = String(slotStr || '').trim();
+        if (/^\d{2}:\d{2}$/.test(slot)) return `1_${slot}`;
+        if (slot === 'AM') return '2_AM';
+        if (slot === 'PM') return '3_PM';
+        return '4_TBD';
+      }
+
+      function getDisplayTimeInfo(r, isReturnEntry) {
+        if (isReturnEntry) return { text: r.returnTime || '--:--', isApprox: false };
+        const actual = String(r.visitTime || '').trim();
+        if (actual) return { text: actual, isApprox: false };
+        const slot = String(r.scheduledSlot || '').trim();
+        if (slot) return { text: slot, isApprox: true };
+        return { text: '未定', isApprox: true };
+      }
+
+      function getOutingVehicleText(r) {
+        if (r.outingMethod === '代車') {
+          const model =
+            r.loanerType === 'サービス代車' ? r.serviceLoanerModel :
+            r.loanerType === '試乗車' ? r.demoLoanerModel :
+            r.rentalLoanerModel;
+          return model || r.loanerType || '代車';
+        }
+        return r.outingMethod || r.vehicleLabel || '車種未設定';
+      }
+
+      function formatOutingText(r) {
+        if (r.status !== '外出') return '';
+        const parts = [r.outingMethod || '外出'];
+        if (r.outingMethod === '代車') {
+          const model =
+            r.loanerType === 'サービス代車' ? r.serviceLoanerModel :
+            r.loanerType === '試乗車' ? r.demoLoanerModel :
+            r.rentalLoanerModel;
+          parts.push(`${r.loanerType || ''}${model ? `（${model}）` : ''}`);
+        }
+        if (r.returnDate || r.returnTime) {
+          parts.push(`戻り予定: ${r.returnDate || ''} ${r.returnTime || ''}`.trim());
+        }
+        return parts.join(' / ');
+      }
+
+      function renderVisitors() {
+        const rows = loadJson(STORAGE_KEYS.data, []);
+        const fDate = document.getElementById('filterDate')?.value || '';
+        const fSc = document.getElementById('filterSc')?.value || '';
+        const fStaff = document.getElementById('filterServiceStaff')?.value || '';
+        const fStatus = document.getElementById('filterStatus')?.value || '__ALL__';
+        const fKeyword = (document.getElementById('filterKeyword')?.value || '').trim().toLowerCase();
+
+        const entries = [];
+        rows.forEach((r) => {
+          if (r.status === '外出' && r.returnDate) {
+            entries.push({
+              row: r,
+              entryKey: `${r.id}__return`,
+              isReturnEntry: true,
+              hasReturnTime: Boolean(r.returnTime),
+              displayDate: r.returnDate,
+              sortKey: `0_${r.returnTime || '99:99'}`
+            });
+          } else {
+            entries.push({
+              row: r,
+              entryKey: r.id,
+              isReturnEntry: false,
+              hasReturnTime: false,
+              displayDate: r.date || '',
+              sortKey: getSortKeyForTime(r.visitTime, r.scheduledSlot)
+            });
+          }
+        });
+
+        const baseFiltered = entries.filter((item) => {
+          const r = item.row;
+          if (fDate && item.displayDate !== fDate) return false;
+          if (fSc && r.sc !== fSc) return false;
+          if (fStaff && r.serviceStaff !== fStaff) return false;
+          if (fKeyword) {
+            const hay = [
+              r.name, r.vehicleLabel, r.plateOffice, r.plateClass, r.plateKana, r.plateNumber,
+              r.sc, r.serviceStaff, r.memo, formatPurposeDisplay(r)
+            ].join(' ').toLowerCase();
+            if (!hay.includes(fKeyword)) return false;
+          }
+          return true;
+        });
+
+        const pillsEl = document.getElementById('receptionKpiPills');
+        if (pillsEl) {
+          const countOf = (st) => st === '__ALL__'
+            ? baseFiltered.length
+            : st === '__BLANK__'
+              ? baseFiltered.filter((i) => !(i.row.status || '')).length
+              : baseFiltered.filter((i) => (i.row.status || '') === st).length;
+          const pills = [
+            { val: '__ALL__', label: 'すべて' },
+            { val: '__BLANK__', label: '来店前' },
+            { val: '滞在中', label: '滞在中' },
+            { val: '外出', label: '外出中' },
+            { val: '退店', label: '退店' }
+          ];
+          pillsEl.innerHTML = pills.map((p) => `
+            <button type="button" class="kpi-pill ${fStatus === p.val ? 'active' : ''}" data-action="quick-status-filter" data-status="${p.val}">
+              <span>${p.label}</span>
+              <span class="kpi-pill-num">${countOf(p.val)}</span>
+            </button>
+          `).join('');
+        }
+
+        const filtered = baseFiltered.filter((item) => {
+          const st = item.row.status || '';
+          if (fStatus === '__ALL__') return true;
+          if (fStatus === '__BLANK__') return st === '';
+          return st === fStatus;
+        }).sort((a, b) => {
+          const dateA = a.displayDate || '9999-12-31';
+          const dateB = b.displayDate || '9999-12-31';
+          if (dateA !== dateB) return dateA.localeCompare(dateB);
+          if (a.sortKey !== b.sortKey) return a.sortKey.localeCompare(b.sortKey);
+          return Number(a.isReturnEntry) - Number(b.isReturnEntry);
+        });
+
+        const listEl = document.getElementById('visitorList');
+        if (!filtered.length) {
+          listEl.innerHTML = '<div class="panel empty-state">該当する来店データがありません。<br>右上の「＋ 新規受付」から追加できます。</div>';
+          return;
+        }
+
+        listEl.innerHTML = filtered.map((item) => {
+          const r = item.row;
+          const isReturn = item.isReturnEntry;
+          const showReturnBadge = isReturn && item.hasReturnTime;
+          const statusClass =
+            r.status === '外出' ? 'status-outing' :
+            r.status === '退店' ? 'status-left' :
+            r.status === '滞在中' ? 'status-stay' : '';
+
+          const statusMeta = getStatusMeta(r.status || '');
+          const timeInfo = getDisplayTimeInfo(r, isReturn);
+          const outingText = formatOutingText(r);
+          const purposesText = formatPurposeDisplay(r);
+
+          let vehicleText = '';
+          if (isReturn) {
+            vehicleText = escapeHtml(getOutingVehicleText(r));
+          } else {
+            const vLabel = r.vehicleLabel || '車種未設定';
+            vehicleText = r.plateNumber
+              ? `${escapeHtml(vLabel)} ${escapeHtml(r.plateNumber)}`
+              : escapeHtml(vLabel);
+          }
+
+          const staffText = (r.sc || r.serviceStaff)
+            ? `${escapeHtml(r.sc || '-')}<span class="meta-staff-sep">/</span>${escapeHtml(r.serviceStaff || '-')}`
+            : '-';
+
+          const isExpanded = Boolean(state.expandedIds[item.entryKey]);
+          const isMenuOpen = state.statusMenuKey === item.entryKey;
+          const detailLines = [];
+          if (isReturn) {
+            const origVehicle = r.vehicleLabel || '未設定';
+            const origPlate = r.plateNumber ? ` : ${r.plateNumber}` : '';
+            detailLines.push(`初回来店日時: ${r.date || '-'} ${r.visitTime || r.scheduledSlot || '未定'}`);
+            detailLines.push(`元来店車種: ${origVehicle}${origPlate}`);
+          } else {
+            if (r.date) detailLines.push(`来店日: ${formatDateJp(r.date)}`);
+            detailLines.push(`予定: ${r.scheduledSlot || '時間未定'} / 実来店: ${r.visitTime || '未入力'}`);
+            if (r.plateOffice || r.plateClass || r.plateKana || r.plateNumber) {
+              detailLines.push(`ナンバー: ${[r.plateOffice, r.plateClass, r.plateKana, r.plateNumber].filter(Boolean).join(' ')}`);
+            }
+          }
+          if (r.appraisalDone) {
+            detailLines.push(`査定: あり（${r.appraisalYear || '-'} / ${r.appraisalMileage ? `${Number(String(r.appraisalMileage).replace(/[^\d]/g, '')).toLocaleString()}km` : '-'} / ${r.cpoLabel || '判定未実施'}）`);
+          } else {
+            detailLines.push('査定: なし');
+          }
+          if (r.status === '外出') detailLines.push(`外出詳細: ${outingText || '未入力'}`);
+          if (r.status === '退店' && r.checkoutTime) detailLines.push(`退店時間: ${r.checkoutTime}`);
+          if (r.memo) detailLines.push(`メモ: ${r.memo}`);
+
+          const menuHtml = isMenuOpen
+            ? `<div class="status-menu" role="menu">
+                ${STATUS_OPTIONS.map((opt) => `
+                  <button type="button" class="chip ${(r.status || '') === opt.value ? 'active' : ''}" data-action="set-status" data-id="${escapeHtml(r.id)}" data-status="${opt.value}">${opt.label}</button>
+                `).join('')}
+              </div>`
+            : '';
+
+          return `
+            <div class="visitor-card ${statusClass}">
+              ${menuHtml}
+              <div class="visitor-row-top">
+                <div class="visitor-identity">
+                  ${showReturnBadge ? `<span class="badge-return-time" title="戻り予定">戻予</span>` : ''}
+                  <span class="visitor-time ${timeInfo.isApprox ? 'is-approx' : ''}">${escapeHtml(timeInfo.text)}</span>
+                  <span class="visitor-name">${escapeHtml(r.name || '名称未設定')}</span>
+                  ${r.customerType ? `<span class="${getCustomerTypeClass(r.customerType)}">${escapeHtml(r.customerType)}</span>` : ''}
+                  ${r.cpoEligible ? `<span class="badge-cpo">CPO</span>` : ''}
+                </div>
+                <div class="visitor-actions">
+                  <button type="button" class="status-badge-btn ${statusMeta.cls}" data-action="toggle-status-menu" data-key="${escapeHtml(item.entryKey)}" title="タップしてステータス変更">${escapeHtml(statusMeta.label)}</button>
+                  <button type="button" class="btn btn-sm btn-icon btn-ghost" data-action="edit-visitor" data-id="${escapeHtml(r.id)}" aria-label="編集" title="編集">${ICONS.edit}</button>
+                  <button type="button" class="btn btn-sm btn-icon btn-ghost caret-btn ${isExpanded ? 'is-open' : ''}" data-action="toggle-detail" data-key="${escapeHtml(item.entryKey)}" aria-expanded="${isExpanded}" aria-label="詳細表示">${ICONS.chevronDown}</button>
+                </div>
+              </div>
+              <div class="visitor-row-meta">
+                ${purposesText ? `<span class="meta-purpose">${escapeHtml(purposesText)}</span>` : ''}
+                <span class="meta-item" title="${isReturn ? '戻り車種' : '来店車種'}">${ICONS.car}<span>${vehicleText}</span></span>
+                <span class="meta-item" title="担当SC / SV">${ICONS.user}<span>${staffText}</span></span>
+              </div>
+              <div class="visitor-detail-box" ${isExpanded ? '' : 'hidden'}>
+                ${detailLines.map((line) => `<div>${escapeHtml(line)}</div>`).join('')}
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      /* Summary View */
+      function renderSummary() {
+        const master = ensureMaster();
+        const allRows = loadJson(STORAGE_KEYS.data, []);
+        const today = todayYYYYMMDD();
+        const thisMonth = today.slice(0, 7);
+
+        let rows = allRows;
+        let periodLabel = '対象: 全期間';
+        if (state.summaryPeriod === 'today') {
+          rows = allRows.filter((r) => r.date === today);
+          periodLabel = `対象: 本日（${formatDateJp(today)}）`;
+        } else if (state.summaryPeriod === 'month') {
+          rows = allRows.filter((r) => String(r.date || '').startsWith(thisMonth));
+          periodLabel = `対象: 今月（${thisMonth.replace('-', '年')}月）`;
+        }
+
+        document.querySelectorAll('#summaryPeriodTabs .segment-tab').forEach((btn) => {
+          btn.classList.toggle('active', btn.dataset.period === state.summaryPeriod);
+        });
+        document.getElementById('summaryPeriodLabel').textContent = `${periodLabel} / ${rows.length}件`;
+
+        const newCnt = rows.filter((r) => r.customerType === '新規').length;
+        const appCnt = rows.filter((r) => r.appraisalDone).length;
+        const cpoCnt = rows.filter((r) => r.cpoEligible).length;
+        const cpoRate = appCnt > 0 ? Math.round((cpoCnt / appCnt) * 100) : 0;
+
+        document.getElementById('summaryKpiGrid').innerHTML = `
+          <div class="kpi-box is-accent">
+            <div class="kpi-box-label">総来店件数</div>
+            <div class="kpi-box-value">${rows.length}</div>
+            <div class="kpi-box-sub">全登録 ${allRows.length}件</div>
+          </div>
+          <div class="kpi-box is-danger">
+            <div class="kpi-box-label">新規来店</div>
+            <div class="kpi-box-value">${newCnt}</div>
+            <div class="kpi-box-sub">${rows.length ? Math.round((newCnt / rows.length) * 100) : 0}%</div>
+          </div>
+          <div class="kpi-box">
+            <div class="kpi-box-label">査定実施</div>
+            <div class="kpi-box-value">${appCnt}</div>
+            <div class="kpi-box-sub">来店比 ${rows.length ? Math.round((appCnt / rows.length) * 100) : 0}%</div>
+          </div>
+          <div class="kpi-box is-ok">
+            <div class="kpi-box-label">CPO基準クリア</div>
+            <div class="kpi-box-value">${cpoCnt}</div>
+            <div class="kpi-box-sub">査定比 ${cpoRate}%</div>
+          </div>
+        `;
+
+        const pCounts = PURPOSES.map((p) => ({
+          label: p,
+          count: rows.filter((r) => Array.isArray(r.purposes) && r.purposes.includes(p)).length
+        }));
+        const maxP = Math.max(1, ...pCounts.map((x) => x.count));
+        document.getElementById('purposeChart').innerHTML = pCounts.map((x) => `
+          <div class="bar-row">
+            <span class="bar-label">${escapeHtml(x.label)}</span>
+            <span class="bar-track"><span class="bar-fill" style="width:${(x.count / maxP) * 100}%"></span></span>
+            <span class="bar-val">${x.count}件</span>
+          </div>
+        `).join('');
+
+        const buildTable = (title, list, key) => {
+          let totAll = 0, totNew = 0, totApp = 0, totCpo = 0;
+          const body = list.map((name) => {
+            const mine = rows.filter((r) => r[key] === name);
+            const nNew = mine.filter((r) => r.customerType === '新規').length;
+            const nApp = mine.filter((r) => r.appraisalDone).length;
+            const nCpo = mine.filter((r) => r.cpoEligible).length;
+            totAll += mine.length; totNew += nNew; totApp += nApp; totCpo += nCpo;
+            return `<tr>
+              <td>${escapeHtml(name)}</td>
+              <td class="num">${mine.length}</td>
+              <td class="num">${nNew}</td>
+              <td class="num">${nApp}</td>
+              <td class="num">${nCpo}</td>
+            </tr>`;
+          }).join('');
+          const unassigned = rows.filter((r) => !r[key]);
+          const uRow = unassigned.length
+            ? `<tr>
+                <td style="color:var(--subtle);">（未指定）</td>
+                <td class="num">${unassigned.length}</td>
+                <td class="num">${unassigned.filter((r) => r.customerType === '新規').length}</td>
+                <td class="num">${unassigned.filter((r) => r.appraisalDone).length}</td>
+                <td class="num">${unassigned.filter((r) => r.cpoEligible).length}</td>
+              </tr>`
+            : '';
+          if (unassigned.length) {
+            totAll += unassigned.length;
+            totNew += unassigned.filter((r) => r.customerType === '新規').length;
+            totApp += unassigned.filter((r) => r.appraisalDone).length;
+            totCpo += unassigned.filter((r) => r.cpoEligible).length;
+          }
+          return `
+            <thead><tr><th>${title}</th><th class="num">来店</th><th class="num">新規</th><th class="num">査定</th><th class="num">CPO</th></tr></thead>
+            <tbody>
+              ${body}${uRow}
+              <tr class="row-total"><td>合計</td><td class="num">${totAll}</td><td class="num">${totNew}</td><td class="num">${totApp}</td><td class="num">${totCpo}</td></tr>
+            </tbody>`;
+        };
+        document.getElementById('scSummaryTable').innerHTML = buildTable('担当SC', master.scStaff, 'sc');
+        document.getElementById('staffSummaryTable').innerHTML = buildTable('担当SV', master.serviceStaff, 'serviceStaff');
+      }
+
+      /* Inventory View */
+      function populateCollectionPresets() {
+        const sel = document.getElementById('collectionPresetSelect');
+        if (!sel) return;
+        sel.innerHTML =
+          '<option value="">手入力する（候補から選ばない）</option>' +
+          COLLECTION_26AW_PRESETS.map((p, idx) =>
+            `<option value="${idx}">[${escapeHtml(p.group)}] ${escapeHtml(p.name)} / 色:${escapeHtml(p.color || '未確認')} / サイズ:${escapeHtml(p.size || '未確認')}</option>`
+          ).join('');
+      }
+
+      function syncGiftItemCategoryUi() {
+        const cat = document.getElementById('giftItemCategory')?.value || 'gift';
+        const wrap = document.getElementById('collectionPresetWrap');
+        if (!wrap) return;
+        const show = cat === 'collection';
+        wrap.hidden = !show;
+        wrap.style.display = show ? 'grid' : 'none';
+        if (show) populateCollectionPresets();
+      }
+
+      function syncSeasonSelectUi() {
+        const sel = document.getElementById('giftItemSeasonSelect')?.value || '2026-27 AW';
+        const wrap = document.getElementById('giftItemSeasonCustomWrap');
+        if (!wrap) return;
+        const show = sel === '__CUSTOM__';
+        wrap.hidden = !show;
+        wrap.style.display = show ? '' : 'none';
+      }
+
+      function renderGifts() {
+        const items = ensureGiftItems();
+        const logs = loadJson(STORAGE_KEYS.giftStockLogs, []);
+
+        document.querySelectorAll('#giftTabBar .segment-tab').forEach((btn) => {
+          btn.classList.toggle('active', btn.dataset.tab === state.giftTab);
+        });
+
+        const auditAlert = document.getElementById('giftAuditAlert');
+        const incompleteLogs = logs.filter(isLogIncomplete);
+        if (incompleteLogs.length > 0) {
+          auditAlert.hidden = false;
+          auditAlert.innerHTML = `お渡し履歴に「担当SC（誰が）」または「お客様名（誰に）」が未記入の記録が <strong>${incompleteLogs.length}件</strong> あります。`
+            + ` <button type="button" class="btn btn-sm" data-action="jump-incomplete-logs">未記入ログを確認</button>`;
+        } else {
+          auditAlert.hidden = true;
+        }
+
+        const isLogsTab = state.giftTab === 'logs';
+        document.getElementById('giftInventoryWrap').hidden = isLogsTab;
+        document.getElementById('giftLogsWrap').hidden = !isLogsTab;
+
+        if (!isLogsTab) {
+          const activeCategory = state.giftTab === 'collection' ? 'collection' : 'gift';
+          const catItems = items.filter((i) => (i.category || 'gift') === activeCategory);
+          const totalStock = catItems.reduce((sum, i) => sum + Number(i.stock || 0), 0);
+          const lowCount = catItems.filter((i) => Number(i.stock) <= Number(i.alertThreshold ?? 3)).length;
+          const catOutLogs = logs.filter((l) => {
+            if (l.type !== 'out') return false;
+            const found = items.find((i) => i.id === l.itemId || i.name === l.itemName);
+            return (found?.category || l.category || 'gift') === activeCategory;
+          });
+          const outQtyTotal = catOutLogs.reduce((sum, l) => sum + Number(l.qty || 0), 0);
+
+          document.getElementById('inventoryKpiGrid').innerHTML = `
+            <div class="kpi-box is-accent">
+              <div class="kpi-box-label">登録品目数</div>
+              <div class="kpi-box-value">${catItems.length}</div>
+              <div class="kpi-box-sub">${categoryLabel(activeCategory)}</div>
+            </div>
+            <div class="kpi-box is-ok">
+              <div class="kpi-box-label">総在庫数</div>
+              <div class="kpi-box-value">${totalStock}</div>
+              <div class="kpi-box-sub">点</div>
+            </div>
+            <div class="kpi-box ${lowCount > 0 ? 'is-danger' : ''}">
+              <div class="kpi-box-label">要補充・在庫切れ</div>
+              <div class="kpi-box-value">${lowCount}</div>
+              <div class="kpi-box-sub">閾値以下</div>
+            </div>
+            <div class="kpi-box">
+              <div class="kpi-box-label">累計お渡し数</div>
+              <div class="kpi-box-value">${outQtyTotal}</div>
+              <div class="kpi-box-sub">${catOutLogs.length}件</div>
+            </div>
+          `;
+
+          const el = document.getElementById('giftList');
+          if (!catItems.length) {
+            el.innerHTML = `<div class="panel empty-state">${categoryLabel(activeCategory)}の品目がまだありません。<br>右上の「＋ 品目追加」から登録できます（シーズン入替にも対応）。</div>`;
+          } else {
+            el.innerHTML = catItems.map((g) => {
+              const stock = Number(g.stock || 0);
+              const alert = Number(g.alertThreshold ?? 3);
+              const statusCls = stock <= 0 ? 'is-zero' : stock <= alert ? 'is-low' : '';
+              const badgeHtml = stock <= 0
+                ? '<span class="badge-danger">在庫切れ</span>'
+                : stock <= alert
+                  ? `<span class="badge-warn">残りわずか（閾値${alert}）</span>`
+                  : '';
+              const itemLogs = logs.filter((l) => l.type === 'out' && (l.itemId === g.id || l.itemName === g.name));
+              const lastOut = itemLogs[0];
+              return `
+                <div class="gift-card ${statusCls}">
+                  <div class="gift-info">
+                    <div class="gift-name">${escapeHtml(g.name)} ${badgeHtml}</div>
+                    <div class="meta-row">
+                      <span>現在庫: <strong class="gift-stock-num">${stock}</strong> 点</span>
+                      <span>・ ${escapeHtml(g.season || '通年')}</span>
+                      ${g.color ? `<span>・ 色: ${escapeHtml(g.color)}</span>` : ''}
+                      ${g.size ? `<span>・ サイズ: ${escapeHtml(g.size)}</span>` : ''}
+                      ${g.note ? `<span>・ ${escapeHtml(g.note)}</span>` : ''}
+                    </div>
+                    <div class="gift-sheet-meta">
+                      累計お渡し: ${itemLogs.reduce((s, x) => s + Number(x.qty || 0), 0)}点
+                      ${lastOut ? ` / 最終: ${escapeHtml(lastOut.date)} ${escapeHtml(lastOut.staff || 'SC未記入')} → ${escapeHtml(lastOut.partner || '宛先未記入')}` : ' / お渡し履歴なし'}
+                    </div>
+                  </div>
+                  <div class="gift-actions">
+                    <button type="button" class="btn btn-sm btn-primary" data-action="open-gift-stock-modal" data-id="${escapeHtml(g.id)}" data-type="out" ${stock <= 0 ? 'disabled' : ''}>− お渡し（出庫）</button>
+                    <button type="button" class="btn btn-sm" data-action="open-gift-stock-modal" data-id="${escapeHtml(g.id)}" data-type="in">＋ 入庫</button>
+                    <button type="button" class="btn btn-sm btn-icon btn-ghost" data-action="open-gift-item-modal" data-id="${escapeHtml(g.id)}" title="品目編集">${ICONS.edit}</button>
+                  </div>
+                </div>
+              `;
+            }).join('');
+          }
+
+          const sheetSel = document.getElementById('sheetItemFilter');
+          const prevSheetId = catItems.some((i) => i.id === state.selectedSheetItemId)
+            ? state.selectedSheetItemId
+            : (catItems[0]?.id || '');
+          state.selectedSheetItemId = prevSheetId;
+          sheetSel.innerHTML = catItems.map((i) =>
+            `<option value="${escapeHtml(i.id)}" ${i.id === prevSheetId ? 'selected' : ''}>${escapeHtml(i.name)}（残${i.stock}）</option>`
+          ).join('');
+
+          const activeItem = catItems.find((i) => i.id === prevSheetId);
+          document.getElementById('itemSheetTitle').textContent = activeItem
+            ? `お渡し台帳：${activeItem.name}`
+            : '商品別 お渡し台帳';
+
+          const sheetTable = document.getElementById('itemSheetTable');
+          if (!activeItem) {
+            sheetTable.innerHTML = '<tbody><tr><td class="empty-state" colspan="6">対象品目がありません。</td></tr></tbody>';
+          } else {
+            const rows = logs.filter((l) => l.type === 'out' && (l.itemId === activeItem.id || l.itemName === activeItem.name));
+            if (!rows.length) {
+              sheetTable.innerHTML = '<tbody><tr><td class="empty-state" colspan="6">この商品のお渡し記録はまだありません。</td></tr></tbody>';
+            } else {
+              sheetTable.innerHTML = `
+                <thead><tr><th>日付</th><th class="num">数量</th><th>担当SC</th><th>お客様名</th><th>区分</th><th>備考</th></tr></thead>
+                <tbody>
+                  ${rows.map((l) => {
+                    const inc = isLogIncomplete(l);
+                    return `<tr class="${inc ? 'row-incomplete' : ''}">
+                      <td>${escapeHtml(l.date)}</td>
+                      <td class="num">${Number(l.qty)}</td>
+                      <td>${l.staff ? escapeHtml(l.staff) : '<span class="badge-danger">未記入</span>'}</td>
+                      <td>${l.partner ? escapeHtml(l.partner) : '<span class="badge-danger">未記入</span>'}</td>
+                      <td>${escapeHtml(l.reason || '成約記念')}</td>
+                      <td>${escapeHtml(l.memo || '-')}</td>
+                    </tr>`;
+                  }).join('')}
+                </tbody>`;
+            }
+          }
+        } else {
+          const catFilter = document.getElementById('logCategoryFilter')?.value || '';
+          const itemFilter = document.getElementById('logItemFilter')?.value || '';
+          const incOnly = Boolean(document.getElementById('logIncompleteOnly')?.checked);
+
+          const itemSel = document.getElementById('logItemFilter');
+          const prevItemFilter = itemSel.value;
+          itemSel.innerHTML = '<option value="">全品目</option>' + items.map((i) =>
+            `<option value="${escapeHtml(i.id)}" ${i.id === prevItemFilter ? 'selected' : ''}>${escapeHtml(i.name)}</option>`
+          ).join('');
+
+          const filteredLogs = logs.filter((l) => {
+            const found = items.find((i) => i.id === l.itemId || i.name === l.itemName);
+            const cat = found?.category || l.category || 'gift';
+            if (catFilter && cat !== catFilter) return false;
+            if (itemFilter && l.itemId !== itemFilter && found?.id !== itemFilter) return false;
+            if (incOnly && !isLogIncomplete(l)) return false;
+            return true;
+          });
+
+          const logTable = document.getElementById('giftLogTable');
+          if (!filteredLogs.length) {
+            logTable.innerHTML = '<tbody><tr><td class="empty-state" colspan="8">該当する入出庫・お渡しログはありません。</td></tr></tbody>';
+          } else {
+            logTable.innerHTML = `
+              <thead><tr><th>日付</th><th>区分</th><th>品目</th><th class="num">数量</th><th>担当SC</th><th>お客様名</th><th>理由</th><th>備考</th></tr></thead>
+              <tbody>
+                ${filteredLogs.map((l) => {
+                  const inc = isLogIncomplete(l);
+                  return `<tr class="${inc ? 'row-incomplete' : ''}">
+                    <td>${escapeHtml(l.date)}</td>
+                    <td>${l.type === 'out' ? '<span class="badge-danger">出庫</span>' : '<span class="badge-cpo">入庫</span>'}</td>
+                    <td>${escapeHtml(l.itemName)}</td>
+                    <td class="num">${l.type === 'out' ? '-' : '+'}${Number(l.qty)}</td>
+                    <td>${l.staff ? escapeHtml(l.staff) : (l.type === 'out' ? '<span class="badge-danger">未記入</span>' : '-')}</td>
+                    <td>${l.partner ? escapeHtml(l.partner) : (l.type === 'out' ? '<span class="badge-danger">未記入</span>' : '-')}</td>
+                    <td>${escapeHtml(l.reason || (l.type === 'in' ? '入庫' : '-'))}</td>
+                    <td>${escapeHtml(l.memo || '-')}</td>
+                  </tr>`;
+                }).join('')}
+              </tbody>`;
+          }
+        }
+      }
+
+      function openGiftItemModal(id = null) {
+        const items = ensureGiftItems();
+        const item = id ? items.find((x) => x.id === id) : null;
+        state.editingGiftId = item ? item.id : null;
+        document.getElementById('giftItemModalTitle').textContent = item ? '品目編集' : '品目追加';
+        document.getElementById('deleteGiftItemBtn').hidden = !item;
+
+        const defaultCat = state.giftTab === 'collection' ? 'collection' : 'gift';
+        const cat = item?.category || defaultCat;
+        document.getElementById('giftItemCategory').value = cat;
+        syncGiftItemCategoryUi();
+
+        const presetSel = document.getElementById('collectionPresetSelect');
+        if (presetSel) presetSel.value = '';
+
+        document.getElementById('giftItemName').value = item?.name || '';
+        document.getElementById('giftItemColor').value = item?.color || '';
+        document.getElementById('giftItemSize').value = item?.size || '';
+
+        const seasonVal = item?.season || (cat === 'collection' ? '2026-27 AW' : '通年');
+        if (SEASON_PRESETS.includes(seasonVal)) {
+          document.getElementById('giftItemSeasonSelect').value = seasonVal;
+          document.getElementById('giftItemSeasonCustom').value = '';
+        } else {
+          document.getElementById('giftItemSeasonSelect').value = '__CUSTOM__';
+          document.getElementById('giftItemSeasonCustom').value = seasonVal;
+        }
+        syncSeasonSelectUi();
+
+        document.getElementById('giftItemStock').value = item ? item.stock : 0;
+        document.getElementById('giftItemAlert').value = item?.alertThreshold ?? 3;
+        document.getElementById('giftItemNote').value = item?.note || '';
+
+        const bd = document.getElementById('giftItemModalBackdrop');
+        bd.hidden = false;
+        bd.style.display = 'flex';
+      }
+
+      function closeGiftItemModal() {
+        const bd = document.getElementById('giftItemModalBackdrop');
+        bd.hidden = true;
+        bd.style.display = 'none';
+        state.editingGiftId = null;
+      }
+
+      function saveGiftItem(e) {
+        e.preventDefault();
+        const items = ensureGiftItems();
+        const category = document.getElementById('giftItemCategory').value === 'collection' ? 'collection' : 'gift';
+        const name = document.getElementById('giftItemName').value.trim();
+        const color = document.getElementById('giftItemColor').value.trim();
+        const size = document.getElementById('giftItemSize').value.trim();
+        const seasonSel = document.getElementById('giftItemSeasonSelect').value;
+        const season = seasonSel === '__CUSTOM__'
+          ? (document.getElementById('giftItemSeasonCustom').value.trim() || '通年')
+          : seasonSel;
+        const stock = Math.max(0, Number(document.getElementById('giftItemStock').value || 0));
+        const alertThreshold = Math.max(0, Number(document.getElementById('giftItemAlert').value || 0));
+        const note = document.getElementById('giftItemNote').value.trim();
+        if (!name) return;
+
+        if (state.editingGiftId) {
+          const target = items.find((x) => x.id === state.editingGiftId);
+          if (target) {
+            target.category = category;
+            target.name = name;
+            target.color = color;
+            target.size = size;
+            target.season = season;
+            target.stock = stock;
+            target.alertThreshold = alertThreshold;
+            target.note = note;
+          }
+        } else {
+          const newId = `inv_${Date.now()}`;
+          items.push({ id: newId, category, name, color, size, season, stock, alertThreshold, note });
+          state.selectedSheetItemId = newId;
+        }
+        saveJson(STORAGE_KEYS.giftItems, items);
+        state.giftTab = category;
+        closeGiftItemModal();
+        renderAll();
+        showToast('品目を保存しました', 'ok');
+      }
+
+      function openGiftStockModal(id, type) {
+        initSelects();
+        const items = ensureGiftItems();
+        const item = items.find((x) => x.id === id);
+        if (!item) return;
+        state.stockAction = { id, type };
+        const isOut = type === 'out';
+        document.getElementById('giftStockModalTitle').textContent = isOut ? 'お渡し（出庫）記録' : '入庫（補充）記録';
+        document.getElementById('giftStockTargetName').textContent = `${item.name}（${categoryLabel(item.category)} / 現在庫: ${item.stock}点）`;
+        document.getElementById('giftStockDate').value = todayYYYYMMDD();
+        document.getElementById('giftStockQty').value = 1;
+        document.getElementById('giftStockQty').max = isOut ? String(Math.max(1, item.stock)) : '';
+        document.getElementById('giftStockStaff').value = '';
+        document.getElementById('giftStockReason').value = item.category === 'collection' ? '店頭販売' : '成約記念';
+        document.getElementById('giftStockPartner').value = '';
+        document.getElementById('giftStockMemo').value = '';
+        document.getElementById('giftStockConfirmCheck').checked = false;
+
+        document.getElementById('giftStockStaffLabel').style.display = isOut ? '' : 'none';
+        document.getElementById('giftStockReasonLabel').style.display = isOut ? '' : 'none';
+        document.getElementById('giftStockPartnerLabel').style.display = isOut ? '' : 'none';
+        document.getElementById('giftStockConfirmCheckWrap').style.display = isOut ? 'flex' : 'none';
+        document.getElementById('giftStockSubmitBtn').textContent = isOut ? 'お渡しを記録' : '入庫を記録';
+
+        const bd = document.getElementById('giftStockModalBackdrop');
+        bd.hidden = false;
+        bd.style.display = 'flex';
+      }
+
+      function closeGiftStockModal() {
+        const bd = document.getElementById('giftStockModalBackdrop');
+        bd.hidden = true;
+        bd.style.display = 'none';
+        state.stockAction = null;
+      }
+
+      function saveGiftStock(e) {
+        e.preventDefault();
+        if (!state.stockAction) return;
+        const { id, type } = state.stockAction;
+        const items = ensureGiftItems();
+        const item = items.find((x) => x.id === id);
+        if (!item) return;
+
+        const date = document.getElementById('giftStockDate').value;
+        const qty = Math.max(1, Math.floor(Number(document.getElementById('giftStockQty').value || 1)));
+        const staff = document.getElementById('giftStockStaff').value.trim();
+        const reason = document.getElementById('giftStockReason').value;
+        const partner = document.getElementById('giftStockPartner').value.trim();
+        const memo = document.getElementById('giftStockMemo').value.trim();
+        const confirmed = document.getElementById('giftStockConfirmCheck').checked;
+
+        if (type === 'out') {
+          if (qty > Number(item.stock)) {
+            showToast('在庫数を超える出庫はできません', 'error');
+            return;
+          }
+          if (!staff) {
+            showToast('担当SC（誰が）を選択してください', 'error');
+            return;
+          }
+          if (!partner) {
+            showToast('お客様名（誰に）を入力してください', 'error');
+            return;
+          }
+          if (!confirmed) {
+            showToast('記録確認チェックを入れてください', 'error');
+            return;
+          }
+        }
+
+        item.stock = type === 'out' ? Number(item.stock) - qty : Number(item.stock) + qty;
+        saveJson(STORAGE_KEYS.giftItems, items);
+
+        const logs = loadJson(STORAGE_KEYS.giftStockLogs, []);
+        logs.unshift({
+          id: `gl_${Date.now()}`,
+          date,
+          type,
+          category: item.category || 'gift',
+          itemId: item.id,
+          itemName: item.name,
+          qty,
+          staff: type === 'out' ? staff : '',
+          reason: type === 'out' ? reason : '入庫',
+          partner: type === 'out' ? partner : '',
+          memo
+        });
+        saveJson(STORAGE_KEYS.giftStockLogs, logs);
+        state.selectedSheetItemId = item.id;
+        closeGiftStockModal();
+        renderAll();
+        showToast(type === 'out' ? `${item.name}（-${qty}点）を記録しました` : `入庫（+${qty}点）を記録しました`, 'ok');
+      }
+
+      /* Bookings View */
+      function timesOverlap(a, b) {
+        if (a.vehicle !== b.vehicle || a.date !== b.date) return false;
+        if (a.status === '完了' || b.status === '完了') return false;
+        if (a.allDay || b.allDay) return true;
+        if (!a.startTime || !a.endTime || !b.startTime || !b.endTime) return true;
+        return a.startTime < b.endTime && b.startTime < a.endTime;
+      }
+
+      function findBookingConflicts(bookings) {
+        const conflictIds = new Set();
+        for (let i = 0; i < bookings.length; i++) {
+          for (let j = i + 1; j < bookings.length; j++) {
+            if (timesOverlap(bookings[i], bookings[j])) {
+              conflictIds.add(bookings[i].id);
+              conflictIds.add(bookings[j].id);
+            }
+          }
+        }
+        return conflictIds;
+      }
+
+      function renderBookings() {
+        const bookings = loadJson(STORAGE_KEYS.vehicleBookings, []);
+        const fVehicle = document.getElementById('bookingFilterVehicle')?.value || '';
+        const fDate = document.getElementById('bookingFilterDate')?.value || '';
+        const fStatus = document.getElementById('bookingFilterStatus')?.value || '';
+
+        const conflictIds = findBookingConflicts(bookings);
+        const alertEl = document.getElementById('bookingConflictAlert');
+        if (conflictIds.size > 0) {
+          alertEl.hidden = false;
+          alertEl.textContent = `同一車両・日時の時間帯が重複している予約が ${conflictIds.size} 件あります。`;
+        } else {
+          alertEl.hidden = true;
+        }
+
+        const filtered = bookings.filter((b) => {
+          if (fVehicle && b.vehicle !== fVehicle) return false;
+          if (fDate && b.date !== fDate) return false;
+          if (fStatus && b.status !== fStatus) return false;
+          return true;
+        }).sort((a, b) => {
+          if (a.date !== b.date) return String(a.date).localeCompare(String(b.date));
+          const ta = a.allDay ? '00:00' : (a.startTime || '23:59');
+          const tb = b.allDay ? '00:00' : (b.startTime || '23:59');
+          return ta.localeCompare(tb);
+        });
+
+        const el = document.getElementById('bookingList');
+        if (!filtered.length) {
+          el.innerHTML = '<div class="panel empty-state">該当する車両予約がありません。<br>右上の「＋ 予約追加」から登録できます。</div>';
+          return;
+        }
+
+        el.innerHTML = filtered.map((b) => {
+          const isProbox = b.vehicle === 'プロボックス';
+          const isDone = b.status === '完了';
+          const isConflict = conflictIds.has(b.id);
+          const timeText = b.allDay
+            ? '終日'
+            : (b.startTime || b.endTime)
+              ? `${b.startTime || '--:--'} 〜 ${b.endTime || '--:--'}`
+              : '時間未定';
+          const stBadge = b.status === '使用中'
+            ? '<span class="badge-warn">使用中</span>'
+            : b.status === '完了'
+              ? '<span class="ctype-badge">完了</span>'
+              : '<span class="badge-info">予約中</span>';
+
+          return `
+            <div class="booking-card ${isProbox ? 'is-probox' : ''} ${isDone ? 'is-done' : ''} ${isConflict ? 'has-conflict' : ''}">
+              <div class="visitor-row-top">
+                <div class="visitor-identity">
+                  <span class="${isProbox ? 'badge-info' : 'ctype-badge'}">${escapeHtml(b.vehicle)}</span>
+                  <strong style="font-size:14px;">${escapeHtml(formatDateJp(b.date))} ${escapeHtml(timeText)}</strong>
+                  ${stBadge}
+                  ${isConflict ? '<span class="badge-danger">重複注意</span>' : ''}
+                </div>
+                <div class="visitor-actions">
+                  ${b.status !== '完了' ? `<button type="button" class="btn btn-sm" data-action="complete-booking" data-id="${escapeHtml(b.id)}">完了</button>` : ''}
+                  <button type="button" class="btn btn-sm btn-icon btn-ghost" data-action="open-booking-modal" data-id="${escapeHtml(b.id)}" aria-label="編集">${ICONS.edit}</button>
+                </div>
+              </div>
+              <div class="meta-row">
+                <span>担当: <strong>${escapeHtml(b.staff || '未指定')}</strong></span>
+                ${b.note ? `<span>・ ${escapeHtml(b.note)}</span>` : ''}
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      function syncBookingAllDayUi() {
+        const allDay = document.getElementById('bookingAllDay').checked;
+        document.getElementById('bookingStartTime').disabled = allDay;
+        document.getElementById('bookingEndTime').disabled = allDay;
+      }
+
+      function checkBookingModalConflict() {
+        const bookings = loadJson(STORAGE_KEYS.vehicleBookings, []);
+        const candidate = {
+          id: state.editingBookingId || '__NEW__',
+          vehicle: document.getElementById('bookingVehicle').value,
+          date: document.getElementById('bookingDate').value,
+          startTime: document.getElementById('bookingStartTime').value,
+          endTime: document.getElementById('bookingEndTime').value,
+          allDay: document.getElementById('bookingAllDay').checked,
+          status: document.getElementById('bookingStatus').value
+        };
+        const hit = bookings.find((b) => b.id !== candidate.id && timesOverlap(candidate, b));
+        const box = document.getElementById('bookingModalConflict');
+        if (hit) {
+          const t = hit.allDay ? '終日' : `${hit.startTime || '--:--'}〜${hit.endTime || '--:--'}`;
+          box.hidden = false;
+          box.textContent = `重複警告: ${hit.staff || '担当者未設定'}（${t}）の予約と時間帯が重なっています。`;
+        } else {
+          box.hidden = true;
+        }
+      }
+
+      function openBookingModal(id = null) {
+        initSelects();
+        const bookings = loadJson(STORAGE_KEYS.vehicleBookings, []);
+        const b = id ? bookings.find((x) => x.id === id) : null;
+        state.editingBookingId = b ? b.id : null;
+        document.getElementById('bookingModalTitle').textContent = b ? '車両予約編集' : '車両予約追加';
+        document.getElementById('deleteBookingBtn').hidden = !b;
+        document.getElementById('bookingVehicle').value = b?.vehicle || '積載車';
+        document.getElementById('bookingDate').value = b?.date || document.getElementById('bookingFilterDate').value || todayYYYYMMDD();
+        document.getElementById('bookingStartTime').value = b?.startTime || '10:00';
+        document.getElementById('bookingEndTime').value = b?.endTime || '12:00';
+        document.getElementById('bookingAllDay').checked = Boolean(b?.allDay);
+        document.getElementById('bookingStaff').value = b?.staff || '';
+        document.getElementById('bookingStatus').value = b?.status || '予約中';
+        document.getElementById('bookingNote').value = b?.note || '';
+        syncBookingAllDayUi();
+        checkBookingModalConflict();
+
+        const bd = document.getElementById('bookingModalBackdrop');
+        bd.hidden = false;
+        bd.style.display = 'flex';
+      }
+
+      function closeBookingModal() {
+        const bd = document.getElementById('bookingModalBackdrop');
+        bd.hidden = true;
+        bd.style.display = 'none';
+        state.editingBookingId = null;
+      }
+
+      function saveBooking(e) {
+        e.preventDefault();
+        const allDay = document.getElementById('bookingAllDay').checked;
+        const startTime = allDay ? '' : document.getElementById('bookingStartTime').value;
+        const endTime = allDay ? '' : document.getElementById('bookingEndTime').value;
+        if (!allDay && startTime && endTime && startTime >= endTime) {
+          showToast('終了時間は開始時間より後に設定してください', 'error');
+          return;
+        }
+        const rec = {
+          id: state.editingBookingId || `b_${Date.now()}`,
+          vehicle: document.getElementById('bookingVehicle').value,
+          date: document.getElementById('bookingDate').value,
+          startTime,
+          endTime,
+          allDay,
+          staff: document.getElementById('bookingStaff').value,
+          status: document.getElementById('bookingStatus').value,
+          note: document.getElementById('bookingNote').value.trim()
+        };
+        const bookings = loadJson(STORAGE_KEYS.vehicleBookings, []);
+        const idx = bookings.findIndex((x) => x.id === rec.id);
+        if (idx >= 0) bookings[idx] = rec;
+        else bookings.unshift(rec);
+        saveJson(STORAGE_KEYS.vehicleBookings, bookings);
+        closeBookingModal();
+        renderAll();
+        showToast(idx >= 0 ? '予約を更新しました' : '予約を追加しました', 'ok');
+      }
+
+      /* Master & Backup */
+      function renderMasterModal() {
+        const master = ensureMaster();
+        const wrap = document.getElementById('masterSections');
+        wrap.innerHTML = MASTER_META.map((meta) => {
+          const list = master[meta.key] || [];
+          const chips = list.length
+            ? list.map((item, idx) => `
+                <span class="master-chip">
+                  <span>${escapeHtml(item)}</span>
+                  <button type="button" data-action="delete-master-item" data-key="${meta.key}" data-index="${idx}" aria-label="削除">×</button>
+                </span>
+              `).join('')
+            : '<span class="meta-row">登録項目がありません</span>';
+          return `
+            <div class="form-section">
+              <div class="section-title">${meta.label}（${list.length}件）</div>
+              <div class="master-add-row">
+                <input type="text" id="masterInput_${meta.key}" placeholder="${meta.placeholder}" />
+                <button type="button" class="btn btn-primary btn-sm" data-action="add-master-item" data-key="${meta.key}">追加</button>
+              </div>
+              <div class="master-chips-wrap">${chips}</div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      function openMasterModal() {
+        renderMasterModal();
+        const el = document.getElementById('masterModalBackdrop');
+        el.hidden = false;
+        el.style.display = 'flex';
+      }
+
+      function closeMasterModal() {
+        const el = document.getElementById('masterModalBackdrop');
+        el.hidden = true;
+        el.style.display = 'none';
+      }
+
+      function addMasterItem(key) {
+        const input = document.getElementById(`masterInput_${key}`);
+        if (!input) return;
+        const val = input.value.trim();
+        if (!val) return;
+        const master = ensureMaster();
+        if (!master[key].includes(val)) {
+          master[key].push(val);
+          saveJson(STORAGE_KEYS.master, master);
+          initSelects();
+          renderSummary();
+          showToast(`「${val}」を追加しました`, 'ok');
+        }
+        renderMasterModal();
+      }
+
+      function deleteMasterItem(key, index) {
+        const master = ensureMaster();
+        if (!Array.isArray(master[key])) return;
+        const removed = master[key].splice(index, 1)[0];
+        saveJson(STORAGE_KEYS.master, master);
+        initSelects();
+        renderSummary();
+        renderMasterModal();
+        showToast(`「${removed}」を削除しました`);
+      }
+
+      /* Export / Backup / Sample */
+      function downloadBlob(blob, filename) {
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+      }
+
+      function exportCsv() {
+        const rows = loadJson(STORAGE_KEYS.data, []);
+        const headers = ['日付', '来店予定', '実来店時間', 'SC', 'サービススタッフ', 'お客様名', '種別', '来店目的', '車種', 'ナンバー', '試乗車', '状態', '退店時間', '外出方法', '戻り予定日', '戻り予定時間', '査定', '初度登録', '走行距離', 'CPO', 'メモ'];
+        const lines = [headers.join(',')].concat(
+          rows.map((r) => [
+            r.date, r.scheduledSlot, r.visitTime, r.sc, r.serviceStaff, r.name, r.customerType,
+            formatPurposeDisplay(r), r.vehicleLabel,
+            [r.plateOffice, r.plateClass, r.plateKana, r.plateNumber].filter(Boolean).join(' '),
+            Array.isArray(r.testDriveModels) ? r.testDriveModels.join('・') : '',
+            r.status, r.checkoutTime, r.outingMethod, r.returnDate, r.returnTime,
+            r.appraisalDone ? 'あり' : 'なし', r.appraisalYear, r.appraisalMileage, r.cpoLabel, r.memo
+          ].map((v) => `"${String(v ?? '').replace(/"/g, '""')}"`).join(','))
+        );
+        downloadBlob(new Blob(['\uFEFF' + lines.join('\n')], { type: 'text/csv;charset=utf-8;' }), `lexus_fukui_reception_${todayYYYYMMDD()}.csv`);
+        showToast('来店データCSVを出力しました', 'ok');
+      }
+
+      function exportGiftCsv() {
+        const logs = loadJson(STORAGE_KEYS.giftStockLogs, []);
+        const headers = ['日付', '区分', '品目', '数量', '担当SC', 'お客様名', 'お渡し理由', '備考', '未記入フラグ'];
+        const lines = [headers.join(',')].concat(
+          logs.map((l) => [
+            l.date,
+            l.type === 'out' ? '出庫' : '入庫',
+            l.itemName,
+            l.type === 'out' ? -Number(l.qty) : Number(l.qty),
+            l.staff,
+            l.partner,
+            l.reason || '',
+            l.memo,
+            isLogIncomplete(l) ? '要確認' : ''
+          ].map((v) => `"${String(v ?? '').replace(/"/g, '""')}"`).join(','))
+        );
+        downloadBlob(new Blob(['\uFEFF' + lines.join('\n')], { type: 'text/csv;charset=utf-8;' }), `lexus_fukui_inventory_logs_${todayYYYYMMDD()}.csv`);
+        showToast('在庫・お渡しログCSVを出力しました', 'ok');
+      }
+
+      function exportBackup() {
+        const payload = {
+          exportedAt: new Date().toISOString(),
+          app: 'LEXUS FUKUI PWA',
+          data: loadJson(STORAGE_KEYS.data, []),
+          master: ensureMaster(),
+          giftItems: ensureGiftItems(),
+          giftStockLogs: loadJson(STORAGE_KEYS.giftStockLogs, []),
+          vehicleBookings: loadJson(STORAGE_KEYS.vehicleBookings, [])
+        };
+        downloadBlob(new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' }), `lexus_fukui_backup_${todayYYYYMMDD()}.json`);
+        showToast('JSONバックアップを保存しました', 'ok');
+      }
+
+      function loadSampleData() {
+        const today = todayYYYYMMDD();
+        const master = ensureMaster();
+        const samples = [
+          {
+            id: `v_sample_1_${Date.now()}`, date: today, scheduledSlot: '10:00', visitTime: '09:56',
+            sc: master.scStaff[0] || '海岸', serviceStaff: master.serviceStaff[0] || '鳥山',
+            name: '福井 健一', customerType: 'CR', purposes: ['点検'], maintenanceType: '12点',
+            appraisalDone: true, vehicleKey: 'LEXUS:NX', vehicleLabel: 'NX',
+            plateOffice: '福井', plateClass: '300', plateKana: 'あ', plateNumber: '12-34',
+            appraisalYear: 'R5(2023)', appraisalMileage: '24000', cpoEligible: true, cpoLabel: 'CPO基準クリア',
+            status: '滞在中', memo: 'ラウンジ案内済み・アイスコーヒー希望'
+          }
+        ];
+        const rows = loadJson(STORAGE_KEYS.data, []);
+        saveJson(STORAGE_KEYS.data, samples.concat(rows));
+
+        const logs = loadJson(STORAGE_KEYS.giftStockLogs, []);
+        logs.unshift({
+          id: `gl_sample_${Date.now()}`, date: today, type: 'out', category: 'gift',
+          itemId: 'g_bear', itemName: 'レクサスベア（パイロット）', qty: 1,
+          staff: master.scStaff[0] || '海岸', reason: '成約記念', partner: '福井 健一様', memo: 'NX成約時'
+        });
+        saveJson(STORAGE_KEYS.giftStockLogs, logs);
+
+        closeMasterModal();
+        renderAll();
+        showToast('サンプルデータを投入しました', 'ok');
+      }
+
+      function renderAll() {
+        renderHome();
+        renderVisitors();
+        renderSummary();
+        renderGifts();
+        renderBookings();
+      }
+
+      function switchView(viewName) {
+        state.currentView = viewName;
+        state.statusMenuKey = null;
+        document.querySelectorAll('[data-view-panel]').forEach((el) => {
+          const match = el.dataset.viewPanel === viewName;
+          el.hidden = !match;
+          el.style.display = match ? '' : 'none';
+        });
+        if (viewName !== 'home') renderSubnavs(viewName);
+        renderAll();
+        window.scrollTo({ top: 0, behavior: 'auto' });
+      }
+
+      /* Global Click Delegation */
+      document.addEventListener('click', (e) => {
+        const viewBtn = e.target.closest('[data-view]');
+        if (viewBtn) {
+          switchView(viewBtn.dataset.view);
+          return;
+        }
+        const purposeBtn = e.target.closest('[data-purpose]');
+        if (purposeBtn) {
+          const p = purposeBtn.dataset.purpose;
+          if (state.selectedPurposes.includes(p)) {
+            state.selectedPurposes = state.selectedPurposes.filter((x) => x !== p);
+          } else {
+            state.selectedPurposes.push(p);
+          }
+          renderPurposeChips();
+          return;
+        }
+        const actionBtn = e.target.closest('[data-action]');
+        if (actionBtn) {
+          const act = actionBtn.dataset.action;
+          if (act === 'open-visitor-modal') openVisitorModal(null);
+          if (act === 'close-visitor-modal') closeVisitorModal();
+          if (act === 'stamp-now-visit-time') {
+            document.getElementById('visitorTime').value = nowTimeHHMM();
+          }
+          if (act === 'shift-filter-date') {
+            const el = document.getElementById('filterDate');
+            el.value = shiftDate(el.value || todayYYYYMMDD(), Number(actionBtn.dataset.delta));
+            renderVisitors();
+          }
+          if (act === 'filter-today') {
+            document.getElementById('filterDate').value = todayYYYYMMDD();
+            renderVisitors();
+          }
+          if (act === 'filter-all-dates') {
+            document.getElementById('filterDate').value = '';
+            renderVisitors();
+          }
+          if (act === 'quick-status-filter') {
+            document.getElementById('filterStatus').value = actionBtn.dataset.status;
+            renderVisitors();
+          }
+          if (act === 'open-master-modal') openMasterModal();
+          if (act === 'close-master-modal') closeMasterModal();
+          if (act === 'add-master-item') addMasterItem(actionBtn.dataset.key);
+          if (act === 'delete-master-item') deleteMasterItem(actionBtn.dataset.key, Number(actionBtn.dataset.index));
+          if (act === 'add-test-drive') {
+            state.testDriveModels.push('');
+            renderTestDriveList();
+          }
+          if (act === 'remove-test-drive') {
+            state.testDriveModels.splice(Number(actionBtn.dataset.index), 1);
+            if (!state.testDriveModels.length) state.testDriveModels = [''];
+            renderTestDriveList();
+          }
+          if (act === 'toggle-status-menu') {
+            const key = actionBtn.dataset.key;
+            state.statusMenuKey = state.statusMenuKey === key ? null : key;
+            renderVisitors();
+          }
+          if (act === 'set-status') {
+            updateStatusInline(actionBtn.dataset.id, actionBtn.dataset.status ?? '');
+          }
+          if (act === 'toggle-detail') {
+            const key = actionBtn.dataset.key;
+            state.expandedIds[key] = !state.expandedIds[key];
+            renderVisitors();
+          }
+          if (act === 'edit-visitor') {
+            const rec = loadJson(STORAGE_KEYS.data, []).find((r) => r.id === actionBtn.dataset.id);
+            if (rec) openVisitorModal(rec);
+          }
+          if (act === 'set-summary-period') {
+            state.summaryPeriod = actionBtn.dataset.period;
+            renderSummary();
+          }
+          if (act === 'set-gift-tab') {
+            state.giftTab = actionBtn.dataset.tab;
+            renderGifts();
+          }
+          if (act === 'jump-incomplete-logs') {
+            state.giftTab = 'logs';
+            document.getElementById('logIncompleteOnly').checked = true;
+            renderGifts();
+          }
+          if (act === 'open-gift-item-modal') openGiftItemModal(actionBtn.dataset.id || null);
+          if (act === 'close-gift-item-modal') closeGiftItemModal();
+          if (act === 'open-gift-stock-modal') openGiftStockModal(actionBtn.dataset.id, actionBtn.dataset.type);
+          if (act === 'close-gift-stock-modal') closeGiftStockModal();
+          if (act === 'export-gift-csv') exportGiftCsv();
+          if (act === 'open-booking-modal') openBookingModal(actionBtn.dataset.id || null);
+          if (act === 'close-booking-modal') closeBookingModal();
+          if (act === 'booking-clear-date') {
+            document.getElementById('bookingFilterDate').value = '';
+            renderBookings();
+          }
+          if (act === 'complete-booking') {
+            const bookings = loadJson(STORAGE_KEYS.vehicleBookings, []);
+            const b = bookings.find((x) => x.id === actionBtn.dataset.id);
+            if (b) {
+              b.status = '完了';
+              saveJson(STORAGE_KEYS.vehicleBookings, bookings);
+              renderAll();
+              showToast('予約を完了にしました', 'ok');
+            }
+          }
+          if (act === 'export-csv') exportCsv();
+          if (act === 'export-backup') exportBackup();
+          if (act === 'trigger-import-backup') document.getElementById('importBackupInput').click();
+          if (act === 'load-sample-data') loadSampleData();
+          if (act === 'confirm-clear-all') {
+            openConfirm('全データ初期化', '来店データ・在庫・お渡しログ・車両予約・マスタ設定をすべて初期化しますか？', '初期化する', () => {
+              Object.values(STORAGE_KEYS).forEach((k) => {
+                try { localStorage.removeItem(k); } catch {}
+              });
+              initSelects();
+              closeMasterModal();
+              renderAll();
+              showToast('全データを初期化しました');
+            });
+          }
+          if (act === 'cancel-confirm') closeConfirm();
+          if (act === 'accept-confirm') {
+            const cb = state.confirmCallback;
+            closeConfirm();
+            if (typeof cb === 'function') cb();
+          }
+          return;
+        }
+        if (state.statusMenuKey && !e.target.closest('.status-menu')) {
+          state.statusMenuKey = null;
+          renderVisitors();
+        }
+      }, true);
+
+      /* Form change / input handlers */
+      document.addEventListener('change', (e) => {
+        const t = e.target;
+        if (t.matches('.test-drive-select')) {
+          state.testDriveModels[Number(t.dataset.index)] = t.value;
+        } else if (t.id === 'visitorScheduledSlot') {
+          syncScheduledCustomUi();
+        } else if (t.id === 'maintenanceType') {
+          syncMaintenanceOtherUi();
+        } else if (t.id === 'visitorVehicleSelect') {
+          syncVehicleUi();
+        } else if (t.id === 'plateOfficeSelect') {
+          syncPlateOfficeUi();
+        } else if (t.id === 'appraisalCheck' || t.id === 'appraisalYear' || t.id === 'appraisalMileage') {
+          evaluateCpo();
+        } else if (t.id === 'visitorStatus') {
+          syncStatusUi(true);
+        } else if (t.id === 'outingMethod' || t.id === 'loanerType') {
+          syncOutingLoanerUi();
+        } else if (t.matches('#filterDate, #filterSc, #filterServiceStaff, #filterStatus')) {
+          state.statusMenuKey = null;
+          renderVisitors();
+        } else if (t.id === 'giftItemCategory') {
+          syncGiftItemCategoryUi();
+        } else if (t.id === 'collectionPresetSelect' && t.value !== '') {
+          const p = COLLECTION_26AW_PRESETS[Number(t.value)];
+          if (p) {
+            document.getElementById('giftItemName').value = p.name;
+            document.getElementById('giftItemColor').value = p.color;
+            document.getElementById('giftItemSize').value = p.size;
+            document.getElementById('giftItemSeasonSelect').value = p.season;
+            syncSeasonSelectUi();
+            if (!document.getElementById('giftItemNote').value) {
+              document.getElementById('giftItemNote').value = p.note;
+            }
+          }
+        } else if (t.id === 'giftItemSeasonSelect') {
+          syncSeasonSelectUi();
+        } else if (t.id === 'sheetItemFilter') {
+          state.selectedSheetItemId = t.value;
+          renderGifts();
+        } else if (t.matches('#logCategoryFilter, #logItemFilter, #logIncompleteOnly')) {
+          renderGifts();
+        } else if (t.matches('#bookingFilterVehicle, #bookingFilterDate, #bookingFilterStatus')) {
+          renderBookings();
+        } else if (t.matches('#bookingAllDay')) {
+          syncBookingAllDayUi();
+          checkBookingModalConflict();
+        } else if (t.matches('#bookingVehicle, #bookingDate, #bookingStartTime, #bookingEndTime, #bookingStatus')) {
+          checkBookingModalConflict();
+        } else if (t.id === 'importBackupInput' && t.files && t.files[0]) {
+          const reader = new FileReader();
+          reader.onload = () => {
+            try {
+              const parsed = JSON.parse(String(reader.result));
+              if (Array.isArray(parsed.data)) saveJson(STORAGE_KEYS.data, parsed.data);
+              if (parsed.master && typeof parsed.master === 'object') saveJson(STORAGE_KEYS.master, parsed.master);
+              if (Array.isArray(parsed.giftItems)) saveJson(STORAGE_KEYS.giftItems, parsed.giftItems);
+              if (Array.isArray(parsed.giftStockLogs)) saveJson(STORAGE_KEYS.giftStockLogs, parsed.giftStockLogs);
+              if (Array.isArray(parsed.vehicleBookings)) saveJson(STORAGE_KEYS.vehicleBookings, parsed.vehicleBookings);
+              initSelects();
+              renderMasterModal();
+              renderAll();
+              showToast('バックアップから復元しました', 'ok');
+            } catch {
+              showToast('JSONファイルの読み込みに失敗しました', 'error');
+            }
+          };
+          reader.readAsText(t.files[0]);
+          t.value = '';
+        }
+      }, true);
+
+      document.addEventListener('input', (e) => {
+        if (e.target.id === 'filterKeyword') renderVisitors();
+      });
+
+      /* Delete buttons */
+      document.getElementById('deleteVisitorBtn').addEventListener('click', () => {
+        if (!state.editingId) return;
+        const id = state.editingId;
+        openConfirm('受付削除', 'この来店データを削除しますか？この操作は元に戻せません。', '削除する', () => {
+          const rows = loadJson(STORAGE_KEYS.data, []).filter((r) => r.id !== id);
+          saveJson(STORAGE_KEYS.data, rows);
+          closeVisitorModal();
+          renderAll();
+          showToast('来店データを削除しました');
+        });
+      });
+
+      document.getElementById('deleteGiftItemBtn').addEventListener('click', () => {
+        if (!state.editingGiftId) return;
+        const id = state.editingGiftId;
+        openConfirm('品目削除', 'この在庫品目を削除しますか？', '削除する', () => {
+          const items = ensureGiftItems().filter((x) => x.id !== id);
+          saveJson(STORAGE_KEYS.giftItems, items);
+          closeGiftItemModal();
+          renderAll();
+          showToast('品目を削除しました');
+        });
+      });
+
+      document.getElementById('deleteBookingBtn').addEventListener('click', () => {
+        if (!state.editingBookingId) return;
+        const id = state.editingBookingId;
+        openConfirm('予約削除', 'この車両予約を削除しますか？', '削除する', () => {
+          const bookings = loadJson(STORAGE_KEYS.vehicleBookings, []).filter((x) => x.id !== id);
+          saveJson(STORAGE_KEYS.vehicleBookings, bookings);
+          closeBookingModal();
+          renderAll();
+          showToast('車両予約を削除しました');
+        });
+      });
+
+      document.getElementById('visitorForm').addEventListener('submit', saveVisitor);
+      document.getElementById('giftItemForm').addEventListener('submit', saveGiftItem);
+      document.getElementById('giftStockForm').addEventListener('submit', saveGiftStock);
+      document.getElementById('bookingForm').addEventListener('submit', saveBooking);
+
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+          if (!document.getElementById('confirmModalBackdrop').hidden) closeConfirm();
+          else if (!document.getElementById('visitorModalBackdrop').hidden) closeVisitorModal();
+          else if (!document.getElementById('giftItemModalBackdrop').hidden) closeGiftItemModal();
+          else if (!document.getElementById('giftStockModalBackdrop').hidden) closeGiftStockModal();
+          else if (!document.getElementById('bookingModalBackdrop').hidden) closeBookingModal();
+          else if (!document.getElementById('masterModalBackdrop').hidden) closeMasterModal();
+        }
+      });
+
+      const filterDateEl = document.getElementById('filterDate');
+      if (filterDateEl) filterDateEl.value = todayYYYYMMDD();
+      initSelects();
+      renderAll();
+      switchView('home');
+    })();
+  </script>
+</body>
+</html>
