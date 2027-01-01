@@ -734,6 +734,57 @@
     .gift-actions { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
     .gift-sheet-meta { font-size: 11.5px; color: var(--muted); margin-top: 4px; }
 
+    /* Calendar (Google Calendar-like) */
+    .cal-grid {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+      gap: 3px;
+    }
+    .cal-head div {
+      text-align: center;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--muted);
+      padding: 4px 0;
+    }
+    .cal-cell {
+      min-height: 70px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 3px;
+      background: var(--panel);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      overflow: hidden;
+      text-align: left;
+    }
+    .cal-cell.is-other-month { opacity: 0.42; background: var(--surface); }
+    .cal-cell.is-today { border-color: var(--accent); background: #fffcf8; }
+    .cal-cell.is-selected { outline: 2px solid var(--accent); outline-offset: -1px; }
+    .cal-day-num {
+      font-size: 11px;
+      font-weight: 700;
+      line-height: 1.2;
+      padding: 0 2px;
+      color: var(--text);
+    }
+    .cal-ev {
+      font-size: 9.5px;
+      font-weight: 700;
+      padding: 1px 4px;
+      border-radius: 4px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      background: var(--accent-soft);
+      color: var(--accent-dark);
+    }
+    .cal-ev.is-probox { background: var(--info-bg); color: var(--info); }
+    .cal-ev.is-done { background: var(--left-bg); color: var(--left-text); text-decoration: line-through; }
+    .cal-ev.is-conflict { background: var(--danger-bg); color: var(--danger); }
+
     .booking-card {
       background: var(--panel);
       border: 1px solid var(--border);
@@ -754,6 +805,17 @@
     .booking-card.has-conflict {
       border-color: var(--danger-border);
       background: #fff8f8;
+    }
+    .log-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px 12px;
+      font-size: 11.5px;
+      color: var(--muted);
+      background: var(--surface);
+      padding: 6px 8px;
+      border-radius: 8px;
+      font-variant-numeric: tabular-nums;
     }
 
     .segment-tabs {
@@ -939,7 +1001,7 @@
 
     .empty-state {
       text-align: center;
-      padding: 28px 16px;
+      padding: 24px 16px;
       color: var(--muted);
       font-size: 13px;
     }
@@ -1050,7 +1112,7 @@
       <div class="home-hero">
         <div>
           <p class="home-hero-title">業務管理ポータル</p>
-          <p class="home-hero-sub" id="homeTodayLabel">本日の来店状況・在庫・車両予約</p>
+          <p class="home-hero-sub" id="homeTodayLabel">本日の来店状況・在庫・社用車管理</p>
         </div>
         <div class="home-hero-stats" id="homeHeroStats"></div>
       </div>
@@ -1102,8 +1164,8 @@
             </svg>
           </span>
           <span class="portal-card-body">
-            <h2>積載車 / プロボックス予約</h2>
-            <p>車両予約・時間帯・重複チェック・担当者管理</p>
+            <h2>社用車管理</h2>
+            <p>積載車・プロボックスの月間カレンダー予約＆運行日誌</p>
           </span>
           <span class="portal-count" id="portalCountBookings">0件</span>
         </button>
@@ -1150,7 +1212,6 @@
             <button type="button" class="segment-tab" data-action="set-summary-period" data-period="month">今月</button>
             <button type="button" class="segment-tab" data-action="set-summary-period" data-period="today">今日</button>
           </div>
-          <input type="date" id="summaryDateInput" title="指定日で絞り込み" style="display:none;" />
         </div>
         <span class="meta-row" id="summaryPeriodLabel"></span>
       </div>
@@ -1173,7 +1234,7 @@
       </div>
     </section>
 
-    <!-- 在庫管理（成約プレゼント・レクサスコレクション・お渡しログ） -->
+    <!-- 在庫管理 -->
     <section id="view-gifts" data-view-panel="gifts" hidden>
       <div class="subnav" id="subnav-gifts"></div>
       <div class="toolbar">
@@ -1224,29 +1285,45 @@
       </div>
     </section>
 
-    <!-- 積載車 / プロボックス予約 -->
+    <!-- 社用車管理（月間カレンダー＋運行日誌） -->
     <section id="view-bookings" data-view-panel="bookings" hidden>
       <div class="subnav" id="subnav-bookings"></div>
       <div class="toolbar">
         <div class="filter-group">
+          <div class="date-stepper">
+            <button type="button" class="btn btn-sm btn-icon btn-ghost" data-action="shift-booking-month" data-delta="-1" aria-label="前月">‹</button>
+            <strong id="bookingMonthLabel" style="font-size:13px; padding:0 8px; min-width:96px; text-align:center;"></strong>
+            <button type="button" class="btn btn-sm btn-icon btn-ghost" data-action="shift-booking-month" data-delta="1" aria-label="翌月">›</button>
+          </div>
+          <button type="button" class="btn btn-sm" data-action="booking-go-today">今月</button>
           <select id="bookingFilterVehicle">
-            <option value="">全車両</option>
+            <option value="">2台すべて</option>
             <option value="積載車">積載車</option>
             <option value="プロボックス">プロボックス</option>
           </select>
-          <input type="date" id="bookingFilterDate" />
-          <button type="button" class="btn btn-sm" data-action="booking-clear-date">全日程</button>
-          <select id="bookingFilterStatus">
-            <option value="">全状態</option>
-            <option value="予約中">予約中</option>
-            <option value="使用中">使用中</option>
-            <option value="完了">完了</option>
-          </select>
         </div>
-        <button type="button" class="btn btn-primary btn-sm" data-action="open-booking-modal">＋ 予約追加</button>
+        <div style="display:flex; gap:6px;">
+          <button type="button" class="btn btn-sm" data-action="export-booking-csv">日誌CSV</button>
+          <button type="button" class="btn btn-primary btn-sm" data-action="open-booking-modal">＋ 予約追加</button>
+        </div>
       </div>
+
       <div id="bookingConflictAlert" class="alert-box" style="margin-bottom:10px;" hidden></div>
-      <div id="bookingList" class="visitor-list"></div>
+
+      <div class="panel" style="padding:10px;">
+        <div class="cal-grid cal-head">
+          <div style="color:var(--danger);">日</div><div>月</div><div>火</div><div>水</div><div>木</div><div>金</div><div style="color:var(--info);">土</div>
+        </div>
+        <div id="bookingCalendarGrid" class="cal-grid"></div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-title">
+          <span id="bookingDayListTitle">選択日の予約・運行日誌</span>
+          <button type="button" class="btn btn-sm" data-action="open-booking-modal" data-use-selected-date="1">この日に追加</button>
+        </div>
+        <div id="bookingList" class="visitor-list"></div>
+      </div>
     </section>
   </main>
 
@@ -1577,14 +1654,15 @@
     </form>
   </div>
 
-  <!-- 積載車 / プロボックス予約モーダル -->
+  <!-- 社用車 予約・運行日誌モーダル -->
   <div id="bookingModalBackdrop" class="modal-backdrop" hidden>
     <form id="bookingForm" class="modal modal-sm">
       <div class="toolbar" style="margin:0;">
-        <strong id="bookingModalTitle">車両予約追加</strong>
+        <strong id="bookingModalTitle">社用車予約・運行日誌</strong>
         <button type="button" class="btn btn-sm" data-action="close-booking-modal">閉じる</button>
       </div>
       <div class="form-section">
+        <div class="section-title">予約・使用者</div>
         <div class="form-grid">
           <label>車両
             <select id="bookingVehicle" required>
@@ -1592,18 +1670,17 @@
               <option value="プロボックス">プロボックス</option>
             </select>
           </label>
-          <label>予約日 <input type="date" id="bookingDate" required /></label>
+          <label>使用日 <input type="date" id="bookingDate" required /></label>
         </div>
         <div class="form-grid">
-          <label>開始時間 <input type="time" id="bookingStartTime" /></label>
-          <label>終了時間 <input type="time" id="bookingEndTime" /></label>
+          <label>予約開始 <input type="time" id="bookingStartTime" /></label>
+          <label>予約終了 <input type="time" id="bookingEndTime" /></label>
         </div>
-        <label class="check-inline">
-          <input type="checkbox" id="bookingAllDay" />
-          終日利用
-        </label>
         <div class="form-grid">
-          <label>担当者 <select id="bookingStaff"></select></label>
+          <label class="check-inline">
+            <input type="checkbox" id="bookingAllDay" />
+            終日利用
+          </label>
           <label>ステータス
             <select id="bookingStatus">
               <option value="予約中">予約中</option>
@@ -1612,15 +1689,87 @@
             </select>
           </label>
         </div>
-        <label>用途・行先・メモ <textarea id="bookingNote" rows="2" placeholder="例：〇〇様宅 引取 / 福井陸運支局"></textarea></label>
+        <div class="form-grid">
+          <label>使用者（担当SC / SV） <select id="bookingStaff"></select></label>
+          <label>行き先・用途 <input type="text" id="bookingNote" placeholder="例：〇〇様宅 引取 / 福井陸運支局" /></label>
+        </div>
         <div id="bookingModalConflict" class="alert-box" hidden></div>
       </div>
+
+      <div class="form-section">
+        <div class="section-title">運行日誌（出発・帰着記録）</div>
+        <div class="form-grid">
+          <label>出発時間 <input type="time" id="bookingDepartTime" /></label>
+          <label>出発時 走行距離 (km) <input type="number" id="bookingStartOdo" min="0" inputmode="numeric" placeholder="例：45200" /></label>
+        </div>
+        <div class="form-grid">
+          <label>店舗帰着時間 <input type="time" id="bookingReturnTime" /></label>
+          <label>帰着時 走行距離 (km) <input type="number" id="bookingEndOdo" min="0" inputmode="numeric" placeholder="例：45285" /></label>
+        </div>
+        <label>内外装の傷の有無
+          <select id="bookingDamage">
+            <option value="なし">なし</option>
+            <option value="あり">あり（行き先・備考に詳細）</option>
+          </select>
+        </label>
+      </div>
+
       <div style="display:flex; justify-content:space-between; gap:8px;">
         <button type="button" id="deleteBookingBtn" class="btn btn-danger" hidden>削除</button>
         <div style="display:flex; gap:8px; margin-left:auto;">
           <button type="button" class="btn" data-action="close-booking-modal">キャンセル</button>
           <button type="submit" class="btn btn-primary">保存</button>
         </div>
+      </div>
+    </form>
+  </div>
+
+  <!-- 運行日誌 クイック記録モーダル（出発 / 帰着・完了） -->
+  <div id="tripModalBackdrop" class="modal-backdrop" hidden>
+    <form id="tripForm" class="modal modal-sm">
+      <div class="toolbar" style="margin:0;">
+        <strong id="tripModalTitle">出発記録</strong>
+        <button type="button" class="btn btn-sm" data-action="close-trip-modal">閉じる</button>
+      </div>
+      <div class="form-section">
+        <div id="tripTargetLabel" style="font-size:13.5px; font-weight:700;"></div>
+        <div id="tripDepartGroup" class="form-grid">
+          <label>出発時間
+            <div class="actual-time-row">
+              <input type="time" id="tripDepartTime" />
+              <button type="button" class="btn btn-sm" data-action="stamp-now-trip-depart">今すぐ</button>
+            </div>
+          </label>
+          <label>出発時 走行距離 (km)
+            <input type="number" id="tripStartOdo" min="0" inputmode="numeric" placeholder="例：45200" />
+          </label>
+        </div>
+        <div id="tripReturnGroup" style="display:grid; gap:10px;" hidden>
+          <div class="form-grid">
+            <label>店舗帰着時間
+              <div class="actual-time-row">
+                <input type="time" id="tripReturnTime" />
+                <button type="button" class="btn btn-sm" data-action="stamp-now-trip-return">今すぐ</button>
+              </div>
+            </label>
+            <label>帰着時 走行距離 (km)
+              <input type="number" id="tripEndOdo" min="0" inputmode="numeric" placeholder="例：45285" />
+            </label>
+          </div>
+          <label>内外装の傷の有無
+            <select id="tripDamage">
+              <option value="なし">なし</option>
+              <option value="あり">あり（備考に詳細）</option>
+            </select>
+          </label>
+          <label>備考・傷詳細
+            <input type="text" id="tripNote" placeholder="例：左ドア下部に薄キズあり" />
+          </label>
+        </div>
+      </div>
+      <div style="display:flex; justify-content:flex-end; gap:8px;">
+        <button type="button" class="btn" data-action="close-trip-modal">キャンセル</button>
+        <button type="submit" class="btn btn-primary" id="tripSubmitBtn">記録して使用中にする</button>
       </div>
     </form>
   </div>
@@ -1698,7 +1847,6 @@
         '通年'
       ];
 
-      // 2026-27 AW カタログ候補（キーリング / キーケース / タオル / ハンカチ）
       const COLLECTION_26AW_PRESETS = [
         {
           group: 'キーケース',
@@ -1760,7 +1908,7 @@
         { view: 'reception', label: '来店管理' },
         { view: 'summary', label: '集計・査定実績' },
         { view: 'gifts', label: '在庫管理' },
-        { view: 'bookings', label: '車両予約' }
+        { view: 'bookings', label: '社用車管理' }
       ];
 
       const ICONS = {
@@ -1786,6 +1934,7 @@
         return list;
       })();
 
+      const nowInit = new Date();
       const state = {
         currentView: 'home',
         editingId: null,
@@ -1799,6 +1948,10 @@
         editingGiftId: null,
         stockAction: null,
         editingBookingId: null,
+        bookingYear: nowInit.getFullYear(),
+        bookingMonth: nowInit.getMonth(), // 0-11
+        bookingSelectedDate: `${nowInit.getFullYear()}-${String(nowInit.getMonth() + 1).padStart(2, '0')}-${String(nowInit.getDate()).padStart(2, '0')}`,
+        tripAction: null, // { id, mode: 'depart' | 'return' }
         confirmCallback: null
       };
 
@@ -2826,7 +2979,7 @@
 
           const el = document.getElementById('giftList');
           if (!catItems.length) {
-            el.innerHTML = `<div class="panel empty-state">${categoryLabel(activeCategory)}の品目がまだありません。<br>右上の「＋ 品目追加」から登録できます（シーズン入替にも対応）。</div>`;
+            el.innerHTML = `<div class="panel empty-state">${categoryLabel(activeCategory)}の品目がまだありません。<br>右上の「＋ 品目追加」から登録できます。</div>`;
           } else {
             el.innerHTML = catItems.map((g) => {
               const stock = Number(g.stock || 0);
@@ -3129,7 +3282,7 @@
         showToast(type === 'out' ? `${item.name}（-${qty}点）を記録しました` : `入庫（+${qty}点）を記録しました`, 'ok');
       }
 
-      /* Bookings View */
+      /* Bookings & Trip Log View */
       function timesOverlap(a, b) {
         if (a.vehicle !== b.vehicle || a.date !== b.date) return false;
         if (a.status === '完了' || b.status === '完了') return false;
@@ -3151,13 +3304,74 @@
         return conflictIds;
       }
 
+      function renderBookingCalendar(bookings, conflictIds) {
+        const y = state.bookingYear;
+        const m = state.bookingMonth;
+        document.getElementById('bookingMonthLabel').textContent = `${y}年 ${m + 1}月`;
+
+        const firstDay = new Date(y, m, 1);
+        const startDow = firstDay.getDay();
+        const daysInMonth = new Date(y, m + 1, 0).getDate();
+        const prevMonthDays = new Date(y, m, 0).getDate();
+        const today = todayYYYYMMDD();
+
+        const cells = [];
+        for (let i = startDow - 1; i >= 0; i--) {
+          const d = prevMonthDays - i;
+          const pm = m === 0 ? 11 : m - 1;
+          const py = m === 0 ? y - 1 : y;
+          const ds = `${py}-${String(pm + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+          cells.push({ day: d, dateStr: ds, otherMonth: true });
+        }
+        for (let d = 1; d <= daysInMonth; d++) {
+          const ds = `${y}-${String(m + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+          cells.push({ day: d, dateStr: ds, otherMonth: false });
+        }
+        while (cells.length % 7 !== 0) {
+          const idx = cells.length - (startDow + daysInMonth) + 1;
+          const nm = m === 11 ? 0 : m + 1;
+          const ny = m === 11 ? y + 1 : y;
+          const ds = `${ny}-${String(nm + 1).padStart(2, '0')}-${String(idx).padStart(2, '0')}`;
+          cells.push({ day: idx, dateStr: ds, otherMonth: true });
+        }
+
+        const fVehicle = document.getElementById('bookingFilterVehicle')?.value || '';
+        const gridEl = document.getElementById('bookingCalendarGrid');
+        gridEl.innerHTML = cells.map((c) => {
+          const dayBookings = bookings
+            .filter((b) => b.date === c.dateStr && (!fVehicle || b.vehicle === fVehicle))
+            .sort((a, b) => (a.startTime || '00:00').localeCompare(b.startTime || '00:00'));
+
+          const evHtml = dayBookings.slice(0, 3).map((b) => {
+            const cls = [
+              'cal-ev',
+              b.vehicle === 'プロボックス' ? 'is-probox' : '',
+              b.status === '完了' ? 'is-done' : '',
+              conflictIds.has(b.id) ? 'is-conflict' : ''
+            ].filter(Boolean).join(' ');
+            const shortCar = b.vehicle === 'プロボックス' ? 'PB' : '積';
+            const timeLabel = b.allDay ? '終日' : (b.startTime || '');
+            return `<div class="${cls}" title="${escapeHtml(`${b.vehicle} ${timeLabel} ${b.staff || ''}`)}">${shortCar} ${escapeHtml(timeLabel)} ${escapeHtml(b.staff || '')}</div>`;
+          }).join('');
+          const moreHtml = dayBookings.length > 3
+            ? `<div style="font-size:9px; color:var(--muted); padding-left:2px;">+${dayBookings.length - 3}件</div>`
+            : '';
+
+          return `
+            <button type="button" class="cal-cell ${c.otherMonth ? 'is-other-month' : ''} ${c.dateStr === today ? 'is-today' : ''} ${c.dateStr === state.bookingSelectedDate ? 'is-selected' : ''}" data-action="select-booking-date" data-date="${c.dateStr}">
+              <span class="cal-day-num">${c.day}</span>
+              ${evHtml}
+              ${moreHtml}
+            </button>
+          `;
+        }).join('');
+      }
+
       function renderBookings() {
         const bookings = loadJson(STORAGE_KEYS.vehicleBookings, []);
         const fVehicle = document.getElementById('bookingFilterVehicle')?.value || '';
-        const fDate = document.getElementById('bookingFilterDate')?.value || '';
-        const fStatus = document.getElementById('bookingFilterStatus')?.value || '';
-
         const conflictIds = findBookingConflicts(bookings);
+
         const alertEl = document.getElementById('bookingConflictAlert');
         if (conflictIds.size > 0) {
           alertEl.hidden = false;
@@ -3166,25 +3380,22 @@
           alertEl.hidden = true;
         }
 
-        const filtered = bookings.filter((b) => {
-          if (fVehicle && b.vehicle !== fVehicle) return false;
-          if (fDate && b.date !== fDate) return false;
-          if (fStatus && b.status !== fStatus) return false;
-          return true;
-        }).sort((a, b) => {
-          if (a.date !== b.date) return String(a.date).localeCompare(String(b.date));
-          const ta = a.allDay ? '00:00' : (a.startTime || '23:59');
-          const tb = b.allDay ? '00:00' : (b.startTime || '23:59');
-          return ta.localeCompare(tb);
-        });
+        renderBookingCalendar(bookings, conflictIds);
+
+        const selDate = state.bookingSelectedDate || todayYYYYMMDD();
+        document.getElementById('bookingDayListTitle').textContent = `${formatDateJp(selDate)} の予約・運行日誌`;
+
+        const dayList = bookings
+          .filter((b) => b.date === selDate && (!fVehicle || b.vehicle === fVehicle))
+          .sort((a, b) => (a.startTime || '00:00').localeCompare(b.startTime || '00:00'));
 
         const el = document.getElementById('bookingList');
-        if (!filtered.length) {
-          el.innerHTML = '<div class="panel empty-state">該当する車両予約がありません。<br>右上の「＋ 予約追加」から登録できます。</div>';
+        if (!dayList.length) {
+          el.innerHTML = '<div class="empty-state">この日の予約はありません。「この日に追加」から登録できます。</div>';
           return;
         }
 
-        el.innerHTML = filtered.map((b) => {
+        el.innerHTML = dayList.map((b) => {
           const isProbox = b.vehicle === 'プロボックス';
           const isDone = b.status === '完了';
           const isConflict = conflictIds.has(b.id);
@@ -3199,23 +3410,42 @@
               ? '<span class="ctype-badge">完了</span>'
               : '<span class="badge-info">予約中</span>';
 
+          const dist = (b.startOdo !== '' && b.endOdo !== '' && Number(b.endOdo) >= Number(b.startOdo))
+            ? `${Number(b.endOdo) - Number(b.startOdo)}km`
+            : '-';
+          const dmgBadge = b.damage === 'あり'
+            ? '<span class="badge-danger">傷あり</span>'
+            : '<span class="badge-cpo">傷なし</span>';
+
+          const actionBtn = b.status === '予約中'
+            ? `<button type="button" class="btn btn-sm btn-primary" data-action="open-trip-modal" data-id="${escapeHtml(b.id)}" data-mode="depart">出発</button>`
+            : b.status === '使用中'
+              ? `<button type="button" class="btn btn-sm btn-primary" data-action="open-trip-modal" data-id="${escapeHtml(b.id)}" data-mode="return">帰着・完了</button>`
+              : '';
+
           return `
             <div class="booking-card ${isProbox ? 'is-probox' : ''} ${isDone ? 'is-done' : ''} ${isConflict ? 'has-conflict' : ''}">
               <div class="visitor-row-top">
                 <div class="visitor-identity">
                   <span class="${isProbox ? 'badge-info' : 'ctype-badge'}">${escapeHtml(b.vehicle)}</span>
-                  <strong style="font-size:14px;">${escapeHtml(formatDateJp(b.date))} ${escapeHtml(timeText)}</strong>
+                  <strong style="font-size:14px;">${escapeHtml(timeText)}</strong>
                   ${stBadge}
+                  ${dmgBadge}
                   ${isConflict ? '<span class="badge-danger">重複注意</span>' : ''}
                 </div>
                 <div class="visitor-actions">
-                  ${b.status !== '完了' ? `<button type="button" class="btn btn-sm" data-action="complete-booking" data-id="${escapeHtml(b.id)}">完了</button>` : ''}
+                  ${actionBtn}
                   <button type="button" class="btn btn-sm btn-icon btn-ghost" data-action="open-booking-modal" data-id="${escapeHtml(b.id)}" aria-label="編集">${ICONS.edit}</button>
                 </div>
               </div>
               <div class="meta-row">
-                <span>担当: <strong>${escapeHtml(b.staff || '未指定')}</strong></span>
-                ${b.note ? `<span>・ ${escapeHtml(b.note)}</span>` : ''}
+                <span>使用者: <strong>${escapeHtml(b.staff || '未指定')}</strong></span>
+                ${b.note ? `<span>・ 行き先/備考: ${escapeHtml(b.note)}</span>` : ''}
+              </div>
+              <div class="log-strip">
+                <span>出発: <strong>${escapeHtml(b.departTime || '--:--')}</strong>（${b.startOdo !== '' && b.startOdo !== undefined ? `${Number(b.startOdo).toLocaleString()}km` : '-'}）</span>
+                <span>帰着: <strong>${escapeHtml(b.returnTime || '--:--')}</strong>（${b.endOdo !== '' && b.endOdo !== undefined ? `${Number(b.endOdo).toLocaleString()}km` : '-'}）</span>
+                <span>走行: <strong>${escapeHtml(dist)}</strong></span>
               </div>
             </div>
           `;
@@ -3250,21 +3480,29 @@
         }
       }
 
-      function openBookingModal(id = null) {
+      function openBookingModal(id = null, defaultDate = null) {
         initSelects();
         const bookings = loadJson(STORAGE_KEYS.vehicleBookings, []);
         const b = id ? bookings.find((x) => x.id === id) : null;
         state.editingBookingId = b ? b.id : null;
-        document.getElementById('bookingModalTitle').textContent = b ? '車両予約編集' : '車両予約追加';
+        document.getElementById('bookingModalTitle').textContent = b ? '社用車予約・日誌編集' : '社用車予約追加';
         document.getElementById('deleteBookingBtn').hidden = !b;
+
         document.getElementById('bookingVehicle').value = b?.vehicle || '積載車';
-        document.getElementById('bookingDate').value = b?.date || document.getElementById('bookingFilterDate').value || todayYYYYMMDD();
-        document.getElementById('bookingStartTime').value = b?.startTime || '10:00';
+        document.getElementById('bookingDate').value = b?.date || defaultDate || state.bookingSelectedDate || todayYYYYMMDD();
+        document.getElementById('bookingStartTime').value = b?.startTime || '09:00';
         document.getElementById('bookingEndTime').value = b?.endTime || '12:00';
         document.getElementById('bookingAllDay').checked = Boolean(b?.allDay);
         document.getElementById('bookingStaff').value = b?.staff || '';
         document.getElementById('bookingStatus').value = b?.status || '予約中';
         document.getElementById('bookingNote').value = b?.note || '';
+
+        document.getElementById('bookingDepartTime').value = b?.departTime || '';
+        document.getElementById('bookingStartOdo').value = b?.startOdo ?? '';
+        document.getElementById('bookingReturnTime').value = b?.returnTime || '';
+        document.getElementById('bookingEndOdo').value = b?.endOdo ?? '';
+        document.getElementById('bookingDamage').value = b?.damage || 'なし';
+
         syncBookingAllDayUi();
         checkBookingModalConflict();
 
@@ -3289,25 +3527,99 @@
           showToast('終了時間は開始時間より後に設定してください', 'error');
           return;
         }
+        const dateVal = document.getElementById('bookingDate').value;
         const rec = {
           id: state.editingBookingId || `b_${Date.now()}`,
           vehicle: document.getElementById('bookingVehicle').value,
-          date: document.getElementById('bookingDate').value,
+          date: dateVal,
           startTime,
           endTime,
           allDay,
           staff: document.getElementById('bookingStaff').value,
           status: document.getElementById('bookingStatus').value,
-          note: document.getElementById('bookingNote').value.trim()
+          note: document.getElementById('bookingNote').value.trim(),
+          departTime: document.getElementById('bookingDepartTime').value,
+          startOdo: document.getElementById('bookingStartOdo').value,
+          returnTime: document.getElementById('bookingReturnTime').value,
+          endOdo: document.getElementById('bookingEndOdo').value,
+          damage: document.getElementById('bookingDamage').value
         };
         const bookings = loadJson(STORAGE_KEYS.vehicleBookings, []);
         const idx = bookings.findIndex((x) => x.id === rec.id);
         if (idx >= 0) bookings[idx] = rec;
         else bookings.unshift(rec);
         saveJson(STORAGE_KEYS.vehicleBookings, bookings);
+
+        const d = new Date(`${dateVal}T00:00:00`);
+        if (!Number.isNaN(d.getTime())) {
+          state.bookingYear = d.getFullYear();
+          state.bookingMonth = d.getMonth();
+          state.bookingSelectedDate = dateVal;
+        }
         closeBookingModal();
         renderAll();
-        showToast(idx >= 0 ? '予約を更新しました' : '予約を追加しました', 'ok');
+        showToast(idx >= 0 ? '予約・日誌を更新しました' : '予約を追加しました', 'ok');
+      }
+
+      /* Quick Trip Log Modal */
+      function openTripModal(id, mode) {
+        const bookings = loadJson(STORAGE_KEYS.vehicleBookings, []);
+        const b = bookings.find((x) => x.id === id);
+        if (!b) return;
+        state.tripAction = { id, mode };
+        const isDepart = mode === 'depart';
+
+        document.getElementById('tripModalTitle').textContent = isDepart ? '出発記録（運行日誌）' : '帰着・完了記録（運行日誌）';
+        document.getElementById('tripTargetLabel').textContent = `${b.vehicle} / ${formatDateJp(b.date)} / 使用者: ${b.staff || '未指定'}`;
+
+        document.getElementById('tripDepartGroup').style.display = isDepart ? 'grid' : 'none';
+        document.getElementById('tripReturnGroup').hidden = isDepart;
+        document.getElementById('tripReturnGroup').style.display = isDepart ? 'none' : 'grid';
+
+        document.getElementById('tripDepartTime').value = b.departTime || nowTimeHHMM();
+        document.getElementById('tripStartOdo').value = b.startOdo ?? '';
+        document.getElementById('tripReturnTime').value = b.returnTime || nowTimeHHMM();
+        document.getElementById('tripEndOdo').value = b.endOdo ?? '';
+        document.getElementById('tripDamage').value = b.damage || 'なし';
+        document.getElementById('tripNote').value = b.note || '';
+        document.getElementById('tripSubmitBtn').textContent = isDepart ? '出発して使用中にする' : '帰着して完了にする';
+
+        const bd = document.getElementById('tripModalBackdrop');
+        bd.hidden = false;
+        bd.style.display = 'flex';
+      }
+
+      function closeTripModal() {
+        const bd = document.getElementById('tripModalBackdrop');
+        bd.hidden = true;
+        bd.style.display = 'none';
+        state.tripAction = null;
+      }
+
+      function saveTrip(e) {
+        e.preventDefault();
+        if (!state.tripAction) return;
+        const { id, mode } = state.tripAction;
+        const bookings = loadJson(STORAGE_KEYS.vehicleBookings, []);
+        const b = bookings.find((x) => x.id === id);
+        if (!b) return;
+
+        if (mode === 'depart') {
+          b.departTime = document.getElementById('tripDepartTime').value || nowTimeHHMM();
+          b.startOdo = document.getElementById('tripStartOdo').value;
+          b.status = '使用中';
+          showToast(`${b.vehicle}の出発を記録しました`, 'ok');
+        } else {
+          b.returnTime = document.getElementById('tripReturnTime').value || nowTimeHHMM();
+          b.endOdo = document.getElementById('tripEndOdo').value;
+          b.damage = document.getElementById('tripDamage').value;
+          b.note = document.getElementById('tripNote').value.trim();
+          b.status = '完了';
+          showToast(`${b.vehicle}の帰着・完了を記録しました`, 'ok');
+        }
+        saveJson(STORAGE_KEYS.vehicleBookings, bookings);
+        closeTripModal();
+        renderAll();
       }
 
       /* Master & Backup */
@@ -3426,6 +3738,25 @@
         showToast('在庫・お渡しログCSVを出力しました', 'ok');
       }
 
+      function exportBookingCsv() {
+        const bookings = loadJson(STORAGE_KEYS.vehicleBookings, []);
+        const headers = ['使用日', '車両', '予約開始', '予約終了', '使用者', '出発時間', '帰着時間', '出発時km', '帰着時km', '走行km', '傷の有無', '状態', '行き先・備考'];
+        const lines = [headers.join(',')].concat(
+          bookings.map((b) => {
+            const dist = (b.startOdo !== '' && b.endOdo !== '' && Number(b.endOdo) >= Number(b.startOdo))
+              ? Number(b.endOdo) - Number(b.startOdo)
+              : '';
+            return [
+              b.date, b.vehicle, b.startTime, b.endTime, b.staff,
+              b.departTime, b.returnTime, b.startOdo, b.endOdo, dist,
+              b.damage || 'なし', b.status, b.note
+            ].map((v) => `"${String(v ?? '').replace(/"/g, '""')}"`).join(',');
+          })
+        );
+        downloadBlob(new Blob(['\uFEFF' + lines.join('\n')], { type: 'text/csv;charset=utf-8;' }), `lexus_fukui_vehicle_log_${todayYYYYMMDD()}.csv`);
+        showToast('社用車運行日誌CSVを出力しました', 'ok');
+      }
+
       function exportBackup() {
         const payload = {
           exportedAt: new Date().toISOString(),
@@ -3457,13 +3788,14 @@
         const rows = loadJson(STORAGE_KEYS.data, []);
         saveJson(STORAGE_KEYS.data, samples.concat(rows));
 
-        const logs = loadJson(STORAGE_KEYS.giftStockLogs, []);
-        logs.unshift({
-          id: `gl_sample_${Date.now()}`, date: today, type: 'out', category: 'gift',
-          itemId: 'g_bear', itemName: 'レクサスベア（パイロット）', qty: 1,
-          staff: master.scStaff[0] || '海岸', reason: '成約記念', partner: '福井 健一様', memo: 'NX成約時'
+        const bookings = loadJson(STORAGE_KEYS.vehicleBookings, []);
+        bookings.unshift({
+          id: `b_sample_${Date.now()}`, vehicle: '積載車', date: today,
+          startTime: '09:00', endTime: '12:00', allDay: false,
+          staff: master.scStaff[0] || '海岸', status: '予約中',
+          note: '福井陸運支局 登録', departTime: '', startOdo: '', returnTime: '', endOdo: '', damage: 'なし'
         });
-        saveJson(STORAGE_KEYS.giftStockLogs, logs);
+        saveJson(STORAGE_KEYS.vehicleBookings, bookings);
 
         closeMasterModal();
         renderAll();
@@ -3514,9 +3846,7 @@
           const act = actionBtn.dataset.action;
           if (act === 'open-visitor-modal') openVisitorModal(null);
           if (act === 'close-visitor-modal') closeVisitorModal();
-          if (act === 'stamp-now-visit-time') {
-            document.getElementById('visitorTime').value = nowTimeHHMM();
-          }
+          if (act === 'stamp-now-visit-time') document.getElementById('visitorTime').value = nowTimeHHMM();
           if (act === 'shift-filter-date') {
             const el = document.getElementById('filterDate');
             el.value = shiftDate(el.value || todayYYYYMMDD(), Number(actionBtn.dataset.delta));
@@ -3552,9 +3882,7 @@
             state.statusMenuKey = state.statusMenuKey === key ? null : key;
             renderVisitors();
           }
-          if (act === 'set-status') {
-            updateStatusInline(actionBtn.dataset.id, actionBtn.dataset.status ?? '');
-          }
+          if (act === 'set-status') updateStatusInline(actionBtn.dataset.id, actionBtn.dataset.status ?? '');
           if (act === 'toggle-detail') {
             const key = actionBtn.dataset.key;
             state.expandedIds[key] = !state.expandedIds[key];
@@ -3582,28 +3910,45 @@
           if (act === 'open-gift-stock-modal') openGiftStockModal(actionBtn.dataset.id, actionBtn.dataset.type);
           if (act === 'close-gift-stock-modal') closeGiftStockModal();
           if (act === 'export-gift-csv') exportGiftCsv();
-          if (act === 'open-booking-modal') openBookingModal(actionBtn.dataset.id || null);
-          if (act === 'close-booking-modal') closeBookingModal();
-          if (act === 'booking-clear-date') {
-            document.getElementById('bookingFilterDate').value = '';
+          if (act === 'shift-booking-month') {
+            const d = new Date(state.bookingYear, state.bookingMonth + Number(actionBtn.dataset.delta), 1);
+            state.bookingYear = d.getFullYear();
+            state.bookingMonth = d.getMonth();
             renderBookings();
           }
-          if (act === 'complete-booking') {
-            const bookings = loadJson(STORAGE_KEYS.vehicleBookings, []);
-            const b = bookings.find((x) => x.id === actionBtn.dataset.id);
-            if (b) {
-              b.status = '完了';
-              saveJson(STORAGE_KEYS.vehicleBookings, bookings);
-              renderAll();
-              showToast('予約を完了にしました', 'ok');
-            }
+          if (act === 'booking-go-today') {
+            const d = new Date();
+            state.bookingYear = d.getFullYear();
+            state.bookingMonth = d.getMonth();
+            state.bookingSelectedDate = todayYYYYMMDD();
+            renderBookings();
           }
+          if (act === 'select-booking-date') {
+            const ds = actionBtn.dataset.date;
+            state.bookingSelectedDate = ds;
+            const d = new Date(`${ds}T00:00:00`);
+            if (!Number.isNaN(d.getTime())) {
+              state.bookingYear = d.getFullYear();
+              state.bookingMonth = d.getMonth();
+            }
+            renderBookings();
+          }
+          if (act === 'open-booking-modal') {
+            const useSel = actionBtn.dataset.useSelectedDate === '1';
+            openBookingModal(actionBtn.dataset.id || null, useSel ? state.bookingSelectedDate : null);
+          }
+          if (act === 'close-booking-modal') closeBookingModal();
+          if (act === 'open-trip-modal') openTripModal(actionBtn.dataset.id, actionBtn.dataset.mode);
+          if (act === 'close-trip-modal') closeTripModal();
+          if (act === 'stamp-now-trip-depart') document.getElementById('tripDepartTime').value = nowTimeHHMM();
+          if (act === 'stamp-now-trip-return') document.getElementById('tripReturnTime').value = nowTimeHHMM();
+          if (act === 'export-booking-csv') exportBookingCsv();
           if (act === 'export-csv') exportCsv();
           if (act === 'export-backup') exportBackup();
           if (act === 'trigger-import-backup') document.getElementById('importBackupInput').click();
           if (act === 'load-sample-data') loadSampleData();
           if (act === 'confirm-clear-all') {
-            openConfirm('全データ初期化', '来店データ・在庫・お渡しログ・車両予約・マスタ設定をすべて初期化しますか？', '初期化する', () => {
+            openConfirm('全データ初期化', '来店データ・在庫・お渡しログ・社用車予約・マスタ設定をすべて初期化しますか？', '初期化する', () => {
               Object.values(STORAGE_KEYS).forEach((k) => {
                 try { localStorage.removeItem(k); } catch {}
               });
@@ -3670,7 +4015,7 @@
           renderGifts();
         } else if (t.matches('#logCategoryFilter, #logItemFilter, #logIncompleteOnly')) {
           renderGifts();
-        } else if (t.matches('#bookingFilterVehicle, #bookingFilterDate, #bookingFilterStatus')) {
+        } else if (t.id === 'bookingFilterVehicle') {
           renderBookings();
         } else if (t.matches('#bookingAllDay')) {
           syncBookingAllDayUi();
@@ -3732,12 +4077,12 @@
       document.getElementById('deleteBookingBtn').addEventListener('click', () => {
         if (!state.editingBookingId) return;
         const id = state.editingBookingId;
-        openConfirm('予約削除', 'この車両予約を削除しますか？', '削除する', () => {
+        openConfirm('予約削除', 'この社用車予約・運行日誌を削除しますか？', '削除する', () => {
           const bookings = loadJson(STORAGE_KEYS.vehicleBookings, []).filter((x) => x.id !== id);
           saveJson(STORAGE_KEYS.vehicleBookings, bookings);
           closeBookingModal();
           renderAll();
-          showToast('車両予約を削除しました');
+          showToast('社用車予約を削除しました');
         });
       });
 
@@ -3745,6 +4090,7 @@
       document.getElementById('giftItemForm').addEventListener('submit', saveGiftItem);
       document.getElementById('giftStockForm').addEventListener('submit', saveGiftStock);
       document.getElementById('bookingForm').addEventListener('submit', saveBooking);
+      document.getElementById('tripForm').addEventListener('submit', saveTrip);
 
       document.addEventListener('keydown', (e) => {
         if (e.key === 'Escape') {
@@ -3753,6 +4099,7 @@
           else if (!document.getElementById('giftItemModalBackdrop').hidden) closeGiftItemModal();
           else if (!document.getElementById('giftStockModalBackdrop').hidden) closeGiftStockModal();
           else if (!document.getElementById('bookingModalBackdrop').hidden) closeBookingModal();
+          else if (!document.getElementById('tripModalBackdrop').hidden) closeTripModal();
           else if (!document.getElementById('masterModalBackdrop').hidden) closeMasterModal();
         }
       });
