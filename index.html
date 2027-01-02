@@ -2,438 +2,745 @@
 <html lang="ja">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>LEXUS 福井｜来店管理・CPO・備品・集計</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#f4f6f9" />
+  <title>LEXUS FUKUI 業務管理PWA</title>
   <style>
     :root {
-      --bg: #f3f4f6;
-      --surface: #ffffff;
-      --surface-2: #f9fafb;
-      --text: #111827;
-      --muted: #6b7280;
-      --line: #e5e7eb;
-      --accent: #1f2937;
-      --accent-dark: #0f172a;
-      --ok: #065f46;
-      --ok-bg: #ecfdf5;
-      --warn: #92400e;
-      --warn-bg: #fffbeb;
-      --info: #1d4ed8;
-      --info-bg: #eff6ff;
+      --bg: #f4f6f9;
+      --panel: #ffffff;
+      --surface: #eff2f6;
+      --text: #181b20;
+      --muted: #64707f;
+      --subtle: #8b95a5;
+      --border: #e5e8ee;
+      --accent: #9a6f44;
+      --accent-dark: #7f5a35;
+      --accent-soft: rgba(154, 111, 68, 0.11);
+      --ok: #1b7346;
+      --ok-bg: #ebf7f0;
+      --stay-bg: #f6fbf8;
+      --stay-border: #b8dcc7;
+      --outing-bg: #fffaf0;
+      --outing-border: #ecd09c;
+      --outing-text: #8c5500;
+      --left-bg: #f1f3f6;
+      --left-text: #6e7785;
+      --danger: #b83232;
+      --danger-bg: #fff5f5;
+      --danger-border: #e6b8b8;
+      --warn: #a15c07;
+      --warn-bg: #fff7e6;
+      --warn-border: #f0d090;
+      --info: #1d5b8f;
+      --info-bg: #edf5fc;
       --radius: 14px;
+      --shadow-card: 0 1px 2px rgba(24, 27, 32, 0.04), 0 2px 8px rgba(24, 27, 32, 0.03);
     }
+
+    [hidden] { display: none !important; }
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
     body {
       margin: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Yu Gothic", sans-serif;
       background: var(--bg);
       color: var(--text);
-      padding-bottom: 84px;
+      font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Yu Gothic", "Meiryo", sans-serif;
+      line-height: 1.45;
+      padding-bottom: 48px;
+      overflow-x: hidden;
     }
-    header {
+
+    .topbar {
       position: sticky;
       top: 0;
-      z-index: 20;
-      background: rgba(255,255,255,0.95);
-      backdrop-filter: blur(8px);
-      border-bottom: 1px solid var(--line);
-      padding: 12px 16px;
+      z-index: 25;
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 8px;
+      padding: 10px 14px;
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
     }
-    .brand { display: flex; flex-direction: column; }
-    .brand-title { font-size: 15px; font-weight: 700; letter-spacing: 0.04em; }
-    .brand-sub { font-size: 11px; color: var(--muted); }
-    .header-actions { display: flex; gap: 6px; }
-    button {
-      font: inherit;
-      border: 1px solid var(--line);
-      background: var(--surface);
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 700;
+      font-size: 15px;
+      letter-spacing: 0.05em;
+      cursor: pointer;
+      user-select: none;
+      white-space: nowrap;
+    }
+    .brand svg { color: var(--accent); flex: 0 0 auto; }
+
+    .topbar-actions {
+      display: flex;
+      gap: 6px;
+      flex-wrap: nowrap;
+      align-items: center;
+    }
+
+    .container {
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 14px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      border: 1px solid var(--border);
+      background: var(--panel);
       color: var(--text);
       border-radius: 10px;
-      padding: 8px 11px;
-      font-size: 12.5px;
+      padding: 8px 12px;
+      font-size: 13px;
       font-weight: 600;
       cursor: pointer;
+      touch-action: manipulation;
+      white-space: nowrap;
+      transition: background 0.15s ease, border-color 0.15s ease, transform 0.08s ease;
     }
-    button.primary {
-      background: var(--accent);
-      color: #fff;
-      border-color: var(--accent);
+    .btn:active { transform: scale(0.98); }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn svg, .portal-card * { pointer-events: none; }
+    .btn-primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .btn-primary:hover { background: var(--accent-dark); }
+    .btn-danger { color: var(--danger); border-color: var(--danger-border); background: var(--danger-bg); }
+    .btn-danger-solid { background: var(--danger); color: #fff; border-color: var(--danger); }
+    .btn-sm { padding: 5px 10px; font-size: 12px; border-radius: 8px; }
+    .btn-icon { padding: 5px 7px; min-width: 32px; min-height: 32px; }
+    .btn-ghost { border-color: transparent; background: transparent; color: var(--muted); }
+    .btn-ghost:hover, .btn-ghost:active { background: var(--surface); color: var(--text); }
+
+    /* Home Portal */
+    .home-hero {
+      background: linear-gradient(135deg, #21252b 0%, #34302d 100%);
+      color: #ffffff;
+      border-radius: 16px;
+      padding: 18px 18px 16px;
+      margin-bottom: 12px;
+      box-shadow: var(--shadow-card);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
     }
-    button.ghost { background: transparent; }
-    button.small { padding: 5px 9px; font-size: 11.5px; border-radius: 8px; }
-    button.active-chip {
-      background: var(--accent);
-      color: #fff;
-      border-color: var(--accent);
+    .home-hero-title { font-size: 17px; font-weight: 700; letter-spacing: 0.04em; margin: 0 0 2px; }
+    .home-hero-sub { font-size: 12px; color: rgba(255, 255, 255, 0.75); margin: 0; }
+    .home-hero-stats { display: flex; gap: 10px; flex-wrap: wrap; }
+    .hero-stat {
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      border-radius: 10px;
+      padding: 6px 12px;
+      min-width: 68px;
+      text-align: center;
     }
-    main { max-width: 920px; margin: 0 auto; padding: 14px; }
-    .view { display: none; }
-    .view.active { display: block; }
-    .card {
+    .hero-stat-num { font-size: 18px; font-weight: 800; line-height: 1.15; font-variant-numeric: tabular-nums; }
+    .hero-stat-lbl { font-size: 10px; color: rgba(255, 255, 255, 0.78); }
+
+    .portal-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+    @media (max-width: 600px) { .portal-grid { grid-template-columns: 1fr; } }
+
+    .portal-card {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 15px 14px;
+      cursor: pointer;
+      text-align: left;
+      width: 100%;
+      touch-action: manipulation;
+      box-shadow: var(--shadow-card);
+      transition: border-color 0.15s ease, transform 0.1s ease;
+    }
+    .portal-card:hover { border-color: var(--accent); }
+    .portal-card:active { transform: scale(0.99); }
+    .portal-badge {
+      flex: 0 0 46px;
+      height: 46px;
+      border-radius: 12px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      display: grid;
+      place-items: center;
+    }
+    .portal-card-body { flex: 1 1 auto; min-width: 0; }
+    .portal-card h2 { margin: 0 0 2px; font-size: 15px; color: var(--text); }
+    .portal-card p { margin: 0; font-size: 12px; color: var(--muted); }
+    .portal-count {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 999px;
       background: var(--surface);
-      border: 1px solid var(--line);
+      color: var(--muted);
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
+    .portal-count.is-alert { background: var(--danger-bg); color: var(--danger); border: 1px solid var(--danger-border); }
+
+    /* Subpage header nav */
+    .subnav {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 10px;
+      margin-bottom: 4px;
+      scrollbar-width: none;
+    }
+    .subnav::-webkit-scrollbar { display: none; }
+    .subnav-tab {
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--panel);
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      flex: 0 0 auto;
+    }
+    .subnav-tab.active { background: var(--text); color: #fff; border-color: var(--text); }
+
+    .panel {
+      background: var(--panel);
+      border: 1px solid var(--border);
       border-radius: var(--radius);
       padding: 14px;
       margin-bottom: 12px;
+      box-shadow: var(--shadow-card);
     }
-    .card-title {
-      font-size: 13.5px;
-      font-weight: 700;
+    .panel-title {
       margin: 0 0 10px;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text);
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 8px;
+      flex-wrap: wrap;
     }
-    .kpi-grid {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 10px;
-      margin-bottom: 12px;
-    }
-    @media (min-width: 640px) {
-      .kpi-grid.cols-4 { grid-template-columns: repeat(4, 1fr); }
-      .kpi-grid.cols-3 { grid-template-columns: repeat(3, 1fr); }
-    }
-    .kpi {
-      background: var(--surface);
-      border: 1px solid var(--line);
-      border-radius: 12px;
-      padding: 12px;
-    }
-    .kpi-label { font-size: 11px; color: var(--muted); }
-    .kpi-value { font-size: 20px; font-weight: 700; margin-top: 2px; }
-    .kpi-sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
-    .list-item {
-      border: 1px solid var(--line);
-      border-radius: 12px;
-      padding: 12px;
-      background: var(--surface-2);
-      margin-bottom: 8px;
-    }
-    .item-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      gap: 8px;
-    }
-    .item-title { font-weight: 700; font-size: 14px; }
-    .meta-row {
+
+    .toolbar {
       display: flex;
       flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .filter-group { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+    .filter-group input[type="date"],
+    .filter-group input[type="search"],
+    .filter-group select { width: auto; font-size: 13px; padding: 6px 9px; border-radius: 9px; }
+    .filter-group input[type="search"] { min-width: 150px; flex: 1 1 150px; }
+
+    .kpi-pills {
+      display: flex;
       gap: 6px;
-      margin-top: 6px;
-      font-size: 11.5px;
-      color: var(--muted);
+      overflow-x: auto;
+      padding-bottom: 2px;
+      margin-bottom: 10px;
+      scrollbar-width: none;
     }
-    .badge {
-      display: inline-block;
-      padding: 2px 7px;
-      border-radius: 999px;
-      font-size: 10.5px;
-      font-weight: 700;
-    }
-    .badge-cpo { background: var(--ok-bg); color: var(--ok); }
-    .badge-warn { background: var(--warn-bg); color: var(--warn); }
-    .badge-info { background: var(--info-bg); color: var(--info); }
-    .chips { display: flex; flex-wrap: wrap; gap: 6px; }
-    .chip {
-      border: 1px solid var(--line);
-      background: var(--surface);
-      border-radius: 999px;
+    .kpi-pills::-webkit-scrollbar { display: none; }
+    .kpi-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
       padding: 6px 11px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--panel);
+      color: var(--muted);
       font-size: 12px;
-      font-weight: 600;
-    }
-    .chip.selected {
-      background: var(--accent);
-      color: #fff;
-      border-color: var(--accent);
-    }
-    .form-grid {
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: 10px;
-      margin-bottom: 10px;
-    }
-    @media (min-width: 600px) {
-      .form-grid { grid-template-columns: repeat(2, 1fr); }
-    }
-    label { display: flex; flex-direction: column; gap: 4px; font-size: 12px; font-weight: 600; }
-    label.check-inline {
-      flex-direction: row;
-      align-items: center;
-      gap: 8px;
-      padding: 9px 11px;
-      border: 1px solid var(--line);
-      border-radius: 10px;
-      background: var(--surface-2);
+      font-weight: 700;
       cursor: pointer;
-    }
-    label.check-inline input[type="checkbox"] {
-      width: 18px;
-      height: 18px;
-      margin: 0;
-    }
-    input, select, textarea {
-      font: inherit;
-      border: 1px solid var(--line);
-      border-radius: 10px;
-      padding: 9px 10px;
-      font-size: 14px;
-      background: #fff;
-      color: var(--text);
-    }
-    .plate-box {
-      display: grid;
-      grid-template-columns: 1.2fr 0.8fr 1fr 1.1fr;
-      gap: 6px;
-    }
-    .table-wrap { overflow-x: auto; }
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 12.5px;
-    }
-    th, td {
-      border-bottom: 1px solid var(--line);
-      padding: 8px 6px;
-      text-align: left;
       white-space: nowrap;
+      flex: 0 0 auto;
+      font-variant-numeric: tabular-nums;
     }
-    th { color: var(--muted); font-size: 11.5px; background: var(--surface-2); }
-    .bottom-nav {
-      position: fixed;
-      bottom: 0;
-      left: 0;
-      right: 0;
-      z-index: 20;
-      background: var(--surface);
-      border-top: 1px solid var(--line);
+    .kpi-pill.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .kpi-pill-num { padding: 0 6px; border-radius: 999px; background: var(--surface); color: var(--text); font-size: 11px; }
+    .kpi-pill.active .kpi-pill-num { background: rgba(255, 255, 255, 0.25); color: #fff; }
+
+    .kpi-grid {
       display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      padding: 6px 4px env(safe-area-inset-bottom);
-    }
-    .nav-btn {
-      border: none;
-      background: transparent;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 2px;
-      font-size: 10.5px;
-      color: var(--muted);
-      padding: 6px 2px;
-    }
-    .nav-btn.active { color: var(--accent-dark); font-weight: 700; }
-    dialog {
-      width: min(680px, calc(100% - 20px));
-      border: 1px solid var(--line);
-      border-radius: 16px;
-      padding: 0;
-      background: var(--surface);
-      color: var(--text);
-    }
-    dialog::backdrop { background: rgba(15, 23, 42, 0.45); }
-    .dialog-body { padding: 16px; max-height: 82vh; overflow-y: auto; }
-    .dialog-foot {
-      display: flex;
-      justify-content: flex-end;
+      grid-template-columns: repeat(auto-fit, minmax(125px, 1fr));
       gap: 8px;
-      padding: 12px 16px;
-      border-top: 1px solid var(--line);
-      background: var(--surface-2);
+      margin-bottom: 12px;
     }
-    .empty { text-align: center; color: var(--muted); padding: 20px; font-size: 13px; }
-    .notice {
-      font-size: 11.5px;
-      color: var(--muted);
-      background: var(--surface-2);
-      border: 1px dashed var(--line);
-      border-radius: 10px;
-      padding: 8px 10px;
-      margin-bottom: 10px;
+    .kpi-box {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      box-shadow: var(--shadow-card);
     }
+    .kpi-box-label { font-size: 11px; font-weight: 600; color: var(--muted); margin-bottom: 4px; }
+    .kpi-box-value { font-size: 20px; font-weight: 800; color: var(--text); font-variant-numeric: tabular-nums; line-height: 1.15; }
+    .kpi-box-sub { font-size: 11px; color: var(--subtle); margin-top: 3px; }
+    .kpi-box.is-accent .kpi-box-value { color: var(--accent); }
+    .kpi-box.is-ok .kpi-box-value { color: var(--ok); }
+    .kpi-box.is-danger .kpi-box-value { color: #c92a2a; }
+    .kpi-box.is-info .kpi-box-value { color: var(--info); }
+
+    .bar-list { display: grid; gap: 8px; }
+    .bar-row { display: grid; grid-template-columns: 92px 1fr 44px; align-items: center; gap: 8px; font-size: 12.5px; }
+    .bar-label { font-weight: 600; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .bar-track { height: 10px; background: var(--surface); border-radius: 999px; overflow: hidden; }
+    .bar-fill { height: 100%; background: var(--accent); border-radius: 999px; transition: width 0.25s ease; }
+    .bar-val { text-align: right; font-weight: 700; color: var(--muted); font-variant-numeric: tabular-nums; }
+
+    .visitor-list { display: grid; gap: 10px; }
+
+    .visitor-card {
+      position: relative;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 13px 14px 12px;
+      display: grid;
+      gap: 7px;
+      box-shadow: var(--shadow-card);
+    }
+    .visitor-card.status-stay { background: var(--stay-bg); border-color: var(--stay-border); border-left: 3.5px solid var(--ok); }
+    .visitor-card.status-outing { background: var(--outing-bg); border-color: var(--outing-border); border-left: 3.5px solid #d9942a; }
+    .visitor-card.status-left { background: var(--left-bg); border-color: #dde2e9; color: var(--left-text); box-shadow: none; border-left: 3.5px solid #a7b0bd; }
+
+    .visitor-row-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .visitor-identity { display: flex; align-items: center; gap: 7px; min-width: 0; flex-wrap: wrap; }
+    .visitor-time { font-size: 14px; font-weight: 700; color: var(--accent); font-variant-numeric: tabular-nums; min-width: 44px; flex: 0 0 auto; }
+    .visitor-time.is-approx { font-size: 12px; color: var(--accent); background: var(--accent-soft); padding: 1px 6px; border-radius: 5px; min-width: auto; }
+    .visitor-card.status-left .visitor-time { color: var(--left-text); background: transparent; }
+    .badge-return-time { display: inline-flex; align-items: center; padding: 1px 5px; border-radius: 5px; font-size: 10px; font-weight: 800; color: #8c5500; background: #fff3db; line-height: 1.3; flex: 0 0 auto; }
+    .visitor-name { font-size: 16px; font-weight: 700; color: var(--text); letter-spacing: 0.01em; line-height: 1.25; }
+    .visitor-card.status-left .visitor-name { color: #555e6b; }
+
+    .ctype-badge { display: inline-flex; align-items: center; padding: 2px 7px; border-radius: 5px; font-size: 10.5px; font-weight: 700; line-height: 1.3; background: var(--surface); color: var(--muted); }
+    .ctype-badge.ctype-new { background: #c92a2a; color: #ffffff; font-weight: 800; }
+    .ctype-badge.ctype-non-cpo { background: #e9eef4; color: #4b5563; }
+    .badge-cpo { display: inline-flex; align-items: center; padding: 1px 6px; border-radius: 5px; font-size: 10.5px; font-weight: 700; background: var(--ok-bg); color: var(--ok); line-height: 1.3; }
+    .badge-warn { display: inline-flex; align-items: center; padding: 2px 7px; border-radius: 5px; font-size: 10.5px; font-weight: 700; background: var(--warn-bg); color: var(--warn); border: 1px solid var(--warn-border); }
+    .badge-danger { display: inline-flex; align-items: center; padding: 2px 7px; border-radius: 5px; font-size: 10.5px; font-weight: 700; background: var(--danger-bg); color: var(--danger); border: 1px solid var(--danger-border); }
+    .badge-info { display: inline-flex; align-items: center; padding: 2px 7px; border-radius: 5px; font-size: 10.5px; font-weight: 700; background: var(--info-bg); color: var(--info); }
+
+    .visitor-actions { display: flex; align-items: center; gap: 4px; flex: 0 0 auto; }
+    .visitor-row-meta { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 12px; padding-left: 52px; font-size: 12.5px; color: var(--muted); }
+    @media (max-width: 480px) { .visitor-row-meta { padding-left: 0; gap: 5px 10px; } }
+    .meta-purpose { font-weight: 700; color: var(--text); }
+    .visitor-card.status-left .meta-purpose { color: var(--left-text); }
+    .meta-item { display: inline-flex; align-items: center; gap: 4px; color: var(--muted); font-variant-numeric: tabular-nums; }
+    .meta-item svg { flex: 0 0 auto; color: var(--subtle); }
+    .meta-staff-sep { color: #c7ced8; margin: 0 1px; }
+
+    .visitor-detail-box { border-top: 1px dashed var(--border); padding-top: 8px; margin-top: 2px; display: grid; gap: 4px; font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
+    .caret-btn.is-open svg { transform: rotate(180deg); }
+    .caret-btn svg { transition: transform 0.15s ease; }
+
+    .meta-row { display: flex; flex-wrap: wrap; gap: 6px; font-size: 12px; color: var(--muted); }
+    .chip { display: inline-flex; align-items: center; padding: 5px 11px; border-radius: 999px; font-size: 12px; border: 1px solid var(--border); background: var(--surface); color: var(--text); font-weight: 600; cursor: pointer; touch-action: manipulation; }
+    .chip.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+
+    .status-badge-btn { display: inline-flex; align-items: center; gap: 3px; border-radius: 999px; padding: 3px 9px; font-size: 11px; font-weight: 700; cursor: pointer; border: 1px solid var(--border); background: var(--panel); color: var(--muted); touch-action: manipulation; white-space: nowrap; line-height: 1.3; }
+    .status-badge-btn.st-stay { background: var(--ok-bg); color: var(--ok); border-color: #a4d6b9; }
+    .status-badge-btn.st-outing { background: #ffefd1; color: var(--outing-text); border-color: #e6ba73; }
+    .status-badge-btn.st-left { background: #dfe4ec; color: #4f5866; border-color: #c2cad6; }
+
+    .status-menu { position: absolute; top: 44px; right: 14px; z-index: 30; display: flex; flex-wrap: wrap; gap: 6px; padding: 8px; border-radius: 12px; background: var(--panel); border: 1px solid var(--border); box-shadow: 0 10px 28px rgba(24, 27, 32, 0.14); }
+
+    .gift-card { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; background: var(--panel); border: 1px solid var(--border); border-radius: var(--radius); padding: 13px 14px; box-shadow: var(--shadow-card); }
+    .gift-card.is-low { border-color: var(--warn-border); background: #fffdf7; }
+    .gift-card.is-zero { border-color: var(--danger-border); background: #fff8f8; }
+    .gift-info { flex: 1 1 200px; min-width: 0; }
+    .gift-name { font-size: 15px; font-weight: 700; margin-bottom: 3px; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .gift-stock-num { font-size: 20px; font-weight: 800; font-variant-numeric: tabular-nums; color: var(--text); }
+    .gift-card.is-zero .gift-stock-num { color: var(--danger); }
+    .gift-card.is-low .gift-stock-num { color: var(--warn); }
+    .gift-actions { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+    .gift-sheet-meta { font-size: 11.5px; color: var(--muted); margin-top: 4px; }
+
+    /* Calendar */
+    .cal-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 3px; }
+    .cal-head div { text-align: center; font-size: 11px; font-weight: 700; color: var(--muted); padding: 4px 0; }
+    .cal-cell { min-height: 70px; border: 1px solid var(--border); border-radius: 8px; padding: 3px; background: var(--panel); cursor: pointer; display: flex; flex-direction: column; gap: 2px; overflow: hidden; text-align: left; }
+    .cal-cell.is-other-month { opacity: 0.42; background: var(--surface); }
+    .cal-cell.is-today { border-color: var(--accent); background: #fffcf8; }
+    .cal-cell.is-selected { outline: 2px solid var(--accent); outline-offset: -1px; }
+    .cal-day-num { font-size: 11px; font-weight: 700; line-height: 1.2; padding: 0 2px; color: var(--text); }
+    .cal-ev { font-size: 9.5px; font-weight: 700; padding: 1px 4px; border-radius: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; background: var(--accent-soft); color: var(--accent-dark); }
+    .cal-ev.is-probox { background: var(--info-bg); color: var(--info); }
+    .cal-ev.is-done { background: var(--left-bg); color: var(--left-text); text-decoration: line-through; }
+    .cal-ev.is-conflict { background: var(--danger-bg); color: var(--danger); }
+
+    .booking-card { background: var(--panel); border: 1px solid var(--border); border-left: 3.5px solid var(--accent); border-radius: var(--radius); padding: 12px 14px; display: grid; gap: 6px; box-shadow: var(--shadow-card); }
+    .booking-card.is-probox { border-left-color: var(--info); }
+    .booking-card.is-done { border-left-color: #a7b0bd; background: var(--left-bg); color: var(--left-text); box-shadow: none; }
+    .booking-card.has-conflict { border-color: var(--danger-border); background: #fff8f8; }
+    .log-strip { display: flex; flex-wrap: wrap; gap: 6px 12px; font-size: 11.5px; color: var(--muted); background: var(--surface); padding: 6px 8px; border-radius: 8px; font-variant-numeric: tabular-nums; }
+
+    .segment-tabs { display: inline-flex; background: var(--surface); padding: 3px; border-radius: 10px; gap: 2px; border: 1px solid var(--border); flex-wrap: wrap; }
+    .segment-tab { border: none; background: transparent; color: var(--muted); font-size: 12px; font-weight: 700; padding: 6px 12px; border-radius: 8px; cursor: pointer; }
+    .segment-tab.active { background: var(--panel); color: var(--text); box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08); }
+
+    .master-chip { display: inline-flex; align-items: center; gap: 6px; padding: 4px 6px 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; border: 1px solid var(--border); background: var(--panel); color: var(--text); }
+    .master-chip button { border: none; background: #f3e1e1; color: var(--danger); border-radius: 50%; width: 20px; height: 20px; font-size: 13px; line-height: 1; display: grid; place-items: center; cursor: pointer; padding: 0; }
+    .master-add-row, .test-drive-row { display: flex; gap: 8px; align-items: center; }
+    .master-add-row input, .test-drive-row select { flex: 1 1 auto; }
+    .master-add-row button, .test-drive-row button { flex: 0 0 auto; }
+    .master-chips-wrap { display: flex; flex-wrap: wrap; gap: 6px; }
+
+    .modal-backdrop { position: fixed; inset: 0; z-index: 50; background: rgba(24, 27, 32, 0.48); display: flex; align-items: flex-start; justify-content: center; overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain; padding: 18px 12px; }
+    .modal { width: 100%; max-width: 700px; background: var(--panel); border-radius: 16px; border: 1px solid var(--border); padding: 16px; display: grid; gap: 14px; overflow-anchor: none; box-shadow: 0 18px 40px rgba(0, 0, 0, 0.2); }
+    .modal.modal-sm { max-width: 500px; margin-top: 6vh; }
+
+    .form-section { border: 1px solid var(--border); border-radius: 12px; padding: 12px; background: #fafbfd; display: grid; gap: 10px; min-width: 0; }
+    .section-title { font-size: 12px; font-weight: 700; color: var(--accent); letter-spacing: 0.03em; }
+    .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); gap: 10px; min-width: 0; }
+    @media (max-width: 560px) { .form-grid { grid-template-columns: 1fr; } }
+    .actual-time-row { display: flex; gap: 6px; align-items: center; }
+    .actual-time-row input { flex: 1 1 auto; }
+    .actual-time-row button { flex: 0 0 auto; white-space: nowrap; }
+
+    .plate-grid { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr) minmax(0, 0.85fr) minmax(0, 1.25fr); gap: 8px; min-width: 0; }
+    @media (max-width: 480px) { .plate-grid { grid-template-columns: 1fr 1fr; } }
+
+    label { display: grid; gap: 4px; font-size: 12px; font-weight: 600; color: var(--muted); min-width: 0; }
+    .req-mark { color: var(--danger); font-weight: 800; margin-left: 2px; }
+    input, select, textarea { width: 100%; min-width: 0; max-width: 100%; padding: 9px 10px; border-radius: 9px; border: 1px solid var(--border); background: var(--panel); color: var(--text); font-size: 15px; touch-action: manipulation; font-family: inherit; }
+    input[type="date"], input[type="time"] { display: block; -webkit-appearance: none; appearance: none; }
+    .check-inline { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; color: var(--text); cursor: pointer; }
+    .check-inline input { width: auto; flex: 0 0 auto; }
+
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; font-variant-numeric: tabular-nums; }
+    th, td { border-bottom: 1px solid var(--border); padding: 8px 6px; text-align: left; white-space: nowrap; }
+    th { background: var(--surface); font-size: 12px; color: var(--muted); }
+    td.num, th.num { text-align: right; }
+    tr.row-total td { font-weight: 700; background: #fafbfd; border-top: 2px solid var(--border); }
+    tr.row-incomplete td { background: #fff5f5; }
+
+    .empty-state { text-align: center; padding: 24px 16px; color: var(--muted); font-size: 13px; }
+    .alert-box { padding: 9px 12px; border-radius: 10px; font-size: 12.5px; font-weight: 600; border: 1px solid var(--danger-border); background: var(--danger-bg); color: var(--danger); }
+    .warn-box { padding: 9px 12px; border-radius: 10px; font-size: 12.5px; font-weight: 600; border: 1px solid var(--warn-border); background: var(--warn-bg); color: var(--warn); }
+
+    .toast-wrap { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); z-index: 90; display: grid; gap: 8px; pointer-events: none; width: min(92vw, 360px); }
+    .toast { background: #1d2128; color: #fff; padding: 10px 14px; border-radius: 10px; font-size: 13px; font-weight: 600; text-align: center; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.22); animation: fadeUp 0.18s ease; }
+    .toast.is-error { background: var(--danger); }
+    .toast.is-ok { background: var(--ok); }
+    @keyframes fadeUp { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+    .backup-row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .date-stepper { display: inline-flex; align-items: center; gap: 2px; background: var(--panel); border: 1px solid var(--border); border-radius: 9px; padding: 2px; }
+    .date-stepper input[type="date"] { border: none; background: transparent; padding: 4px 4px; font-size: 13px; width: auto; }
+    .date-stepper .btn-icon { min-width: 26px; min-height: 26px; padding: 2px 5px; border-radius: 7px; }
   </style>
 </head>
 <body>
-  <header>
-    <div class="brand">
-      <div class="brand-title">LEXUS 福井 業務アプリ</div>
-      <div class="brand-sub" id="todayLabel"></div>
+  <header class="topbar">
+    <div class="brand" data-view="home" role="button" tabindex="0">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M12 2L3 7v10l9 5 9-5V7l-9-5z" />
+      </svg>
+      <span>LEXUS FUKUI</span>
     </div>
-    <div class="header-actions">
-      <button class="small" id="exportBtn">JSON書出</button>
-      <button class="primary small" id="quickAddBtn">＋ 新規受付</button>
+    <div class="topbar-actions">
+      <button type="button" class="btn btn-sm" data-view="home">ホーム</button>
+      <button type="button" class="btn btn-sm btn-icon" data-action="open-master-modal" title="マスタ・データ管理" aria-label="マスタ・データ管理">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="3" />
+          <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
+        </svg>
+      </button>
+      <button type="button" class="btn btn-sm" data-action="export-csv">CSV出力</button>
     </div>
   </header>
 
-  <main>
+  <main class="container">
+    <!-- ホーム -->
+    <section id="view-home" data-view-panel="home">
+      <div class="home-hero">
+        <div>
+          <p class="home-hero-title">業務管理ポータル</p>
+          <p class="home-hero-sub" id="homeTodayLabel">本日の来店状況・在庫・社用車管理</p>
+        </div>
+        <div class="home-hero-stats" id="homeHeroStats"></div>
+      </div>
+
+      <div class="portal-grid">
+        <button type="button" class="portal-card" data-view="reception">
+          <span class="portal-badge">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" /><circle cx="9" cy="7" r="4" />
+            </svg>
+          </span>
+          <span class="portal-card-body">
+            <h2>来店管理</h2>
+            <p>受付・種別・車種・ナンバー・CPO・外出/退店</p>
+          </span>
+          <span class="portal-count" id="portalCountReception">0件</span>
+        </button>
+
+        <button type="button" class="portal-card" data-view="summary">
+          <span class="portal-badge">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M3 3v18h18" /><path d="M7 16v-5M12 16V7M17 16v-3" />
+            </svg>
+          </span>
+          <span class="portal-card-body">
+            <h2>集計・査定実績</h2>
+            <p>担当SC・SV別件数、男女別人数、面着・アンケート</p>
+          </span>
+          <span class="portal-count" id="portalCountSummary">CPO 0</span>
+        </button>
+
+        <button type="button" class="portal-card" data-view="gifts">
+          <span class="portal-badge">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="3" y="8" width="18" height="13" rx="2" /><path d="M12 8v13M3 12h18" />
+            </svg>
+          </span>
+          <span class="portal-card-body">
+            <h2>在庫管理</h2>
+            <p>成約プレゼント・レクサスコレクション・お渡し履歴</p>
+          </span>
+          <span class="portal-count" id="portalCountGifts">0種</span>
+        </button>
+
+        <button type="button" class="portal-card" data-view="bookings">
+          <span class="portal-badge">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="3" y="4" width="18" height="18" rx="2" /><path d="M16 2v4M8 2v4M3 10h18" />
+            </svg>
+          </span>
+          <span class="portal-card-body">
+            <h2>社用車管理</h2>
+            <p>積載車・プロボックスの月間カレンダー予約＆運行日誌</p>
+          </span>
+          <span class="portal-count" id="portalCountBookings">0件</span>
+        </button>
+      </div>
+    </section>
+
     <!-- 来店管理 -->
-    <section id="view-visitors" class="view active">
-      <div class="card">
-        <div class="card-title">
-          <span>フィルター・検索</span>
-          <span id="visitorCountLabel" class="brand-sub"></span>
+    <section id="view-reception" data-view-panel="reception" hidden>
+      <div class="subnav" id="subnav-reception"></div>
+      <div class="toolbar">
+        <div class="filter-group">
+          <div class="date-stepper">
+            <button type="button" class="btn btn-sm btn-icon btn-ghost" data-action="shift-filter-date" data-delta="-1" aria-label="前日">‹</button>
+            <input type="date" id="filterDate" />
+            <button type="button" class="btn btn-sm btn-icon btn-ghost" data-action="shift-filter-date" data-delta="1" aria-label="翌日">›</button>
+          </div>
+          <button type="button" class="btn btn-sm" data-action="filter-today">今日</button>
+          <button type="button" class="btn btn-sm" data-action="filter-all-dates">全日程</button>
+          <input type="search" id="filterKeyword" placeholder="名前・車種・ナンバー検索" />
+          <select id="filterSc"></select>
+          <select id="filterServiceStaff"></select>
+          <select id="filterStatus">
+            <option value="__ALL__">全ステータス</option>
+            <option value="__BLANK__">来店前（ブランク）</option>
+            <option value="滞在中">滞在中</option>
+            <option value="外出">外出中</option>
+            <option value="退店">退店</option>
+          </select>
         </div>
-        <div class="form-grid">
-          <input type="date" id="filterDate" />
-          <input type="search" id="filterQuery" placeholder="顧客名・ナンバー・担当SCで検索" />
-        </div>
+        <button type="button" class="btn btn-primary" data-action="open-visitor-modal">＋ 新規受付</button>
       </div>
-      <div id="visitorList"></div>
-    </section>
 
-    <!-- CPO判定 -->
-    <section id="view-cpo" class="view">
-      <div class="card">
-        <div class="card-title">LEXUS CPO 認定基準チェック</div>
-        <div class="form-grid">
-          <label>初度登録年
-            <input type="number" id="cpoYear" value="2023" min="2000" max="2030" />
-          </label>
-          <label>走行距離（km）
-            <input type="number" id="cpoKm" value="28000" min="0" step="500" />
-          </label>
-          <label class="check-inline">
-            <input type="checkbox" id="cpoRepair" /> 修復歴なし
-          </label>
-          <label class="check-inline">
-            <input type="checkbox" id="cpoService" checked /> 点検整備記録簿あり
-          </label>
-        </div>
-        <div id="cpoResult" class="notice"></div>
-      </div>
-    </section>
-
-    <!-- 備品・車両予約 -->
-    <section id="view-assets" class="view">
-      <div class="card">
-        <div class="card-title">
-          <span>積載車・プロボックス予約</span>
-          <button class="small primary" id="addBookingBtn">＋ 予約追加</button>
-        </div>
-        <div id="bookingList"></div>
-      </div>
-      <div class="card">
-        <div class="card-title">来店ギフト・粗品在庫</div>
-        <div id="giftList"></div>
-      </div>
+      <div class="kpi-pills" id="receptionKpiPills"></div>
+      <div id="visitorList" class="visitor-list"></div>
     </section>
 
     <!-- 集計・査定実績 -->
-    <section id="view-stats" class="view">
-      <div class="card">
-        <div class="card-title">
-          <span>集計期間・担当SCフィルター</span>
-          <div style="display:flex;gap:6px;flex-wrap:wrap;">
-            <button class="small active-chip" data-period="day">当日</button>
-            <button class="small" data-period="month">当月</button>
-            <button class="small" data-period="all">全期間</button>
+    <section id="view-summary" data-view-panel="summary" hidden>
+      <div class="subnav" id="subnav-summary"></div>
+      <div class="toolbar">
+        <div class="filter-group">
+          <div class="segment-tabs" id="summaryPeriodTabs">
+            <button type="button" class="segment-tab active" data-action="set-summary-period" data-period="all">全期間</button>
+            <button type="button" class="segment-tab" data-action="set-summary-period" data-period="month">今月</button>
+            <button type="button" class="segment-tab" data-action="set-summary-period" data-period="today">今日</button>
           </div>
         </div>
-        <div class="form-grid">
-          <label>基準日
-            <input type="date" id="statsDate" />
-          </label>
-          <label>担当SC絞り込み
-            <select id="statsScFilter">
-              <option value="">全SC</option>
-            </select>
-          </label>
+        <span class="meta-row" id="summaryPeriodLabel"></span>
+      </div>
+
+      <div class="kpi-grid" id="summaryKpiGrid"></div>
+
+      <div class="panel">
+        <h3 class="panel-title"><span>来店目的別 内訳</span></h3>
+        <div id="purposeChart" class="bar-list"></div>
+      </div>
+
+      <div class="panel">
+        <h3 class="panel-title"><span>担当SC別 集計（人数・面着・アンケート・査定）</span></h3>
+        <div class="table-wrap"><table id="scSummaryTable"></table></div>
+      </div>
+
+      <div class="panel">
+        <h3 class="panel-title"><span>担当サービススタッフ別 集計</span></h3>
+        <div class="table-wrap"><table id="staffSummaryTable"></table></div>
+      </div>
+    </section>
+
+    <!-- 在庫管理 -->
+    <section id="view-gifts" data-view-panel="gifts" hidden>
+      <div class="subnav" id="subnav-gifts"></div>
+      <div class="toolbar">
+        <div class="segment-tabs" id="giftTabBar">
+          <button type="button" class="segment-tab active" data-action="set-gift-tab" data-tab="gift">成約プレゼント</button>
+          <button type="button" class="segment-tab" data-action="set-gift-tab" data-tab="collection">レクサスコレクション</button>
+          <button type="button" class="segment-tab" data-action="set-gift-tab" data-tab="logs">お渡し・入出庫ログ</button>
+        </div>
+        <div style="display:flex; gap:6px; flex-wrap:wrap;">
+          <button type="button" class="btn btn-sm" data-action="export-gift-csv">ログCSV</button>
+          <button type="button" class="btn btn-primary btn-sm" data-action="open-gift-item-modal">＋ 品目追加</button>
         </div>
       </div>
 
-      <div class="kpi-grid cols-4" id="statsKpiGrid"></div>
+      <div id="giftAuditAlert" class="warn-box" style="margin-bottom:10px;" hidden></div>
 
-      <div class="card">
-        <div class="card-title">来店人数（男女別）・面着・アンケート内訳</div>
-        <div class="kpi-grid cols-3" id="statsBreakdownGrid"></div>
-        <div class="notice" id="statsSurveyNote"></div>
-      </div>
-
-      <div class="card">
-        <div class="card-title">担当SC別 実績一覧</div>
-        <div class="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>担当SC</th>
-                <th>組数</th>
-                <th>人数(計/男/女)</th>
-                <th>SC面着</th>
-                <th>アンケート計</th>
-                <th>Tアカ</th>
-                <th>QR</th>
-                <th>査定件数</th>
-              </tr>
-            </thead>
-            <tbody id="statsScTableBody"></tbody>
-          </table>
+      <div id="giftInventoryWrap">
+        <div class="kpi-grid" id="inventoryKpiGrid"></div>
+        <div id="giftList" class="visitor-list"></div>
+        <div class="panel" style="margin-top:12px;">
+          <div class="panel-title">
+            <span id="itemSheetTitle">商品別 お渡し台帳</span>
+            <select id="sheetItemFilter" style="width:auto; font-size:12px; padding:5px 8px;"></select>
+          </div>
+          <div class="table-wrap"><table id="itemSheetTable"></table></div>
         </div>
       </div>
 
-      <div class="card">
-        <div class="card-title">査定実績ログ</div>
-        <div id="appraisalList"></div>
+      <div id="giftLogsWrap" hidden>
+        <div class="panel">
+          <div class="panel-title">
+            <span>入出庫・お渡し履歴（いつ・誰が・誰に・何を）</span>
+            <div class="filter-group">
+              <select id="logCategoryFilter" style="width:auto; font-size:12px; padding:5px 8px;">
+                <option value="">全区分</option>
+                <option value="gift">成約プレゼント</option>
+                <option value="collection">レクサスコレクション</option>
+              </select>
+              <select id="logItemFilter" style="width:auto; font-size:12px; padding:5px 8px;"></select>
+              <label class="check-inline" style="font-size:12px;">
+                <input type="checkbox" id="logIncompleteOnly" />
+                未記入のみ
+              </label>
+            </div>
+          </div>
+          <div class="table-wrap"><table id="giftLogTable"></table></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 社用車管理 -->
+    <section id="view-bookings" data-view-panel="bookings" hidden>
+      <div class="subnav" id="subnav-bookings"></div>
+      <div class="toolbar">
+        <div class="filter-group">
+          <div class="date-stepper">
+            <button type="button" class="btn btn-sm btn-icon btn-ghost" data-action="shift-booking-month" data-delta="-1" aria-label="前月">‹</button>
+            <strong id="bookingMonthLabel" style="font-size:13px; padding:0 8px; min-width:96px; text-align:center;"></strong>
+            <button type="button" class="btn btn-sm btn-icon btn-ghost" data-action="shift-booking-month" data-delta="1" aria-label="翌月">›</button>
+          </div>
+          <button type="button" class="btn btn-sm" data-action="booking-go-today">今月</button>
+          <select id="bookingFilterVehicle">
+            <option value="">2台すべて</option>
+            <option value="積載車">積載車</option>
+            <option value="プロボックス">プロボックス</option>
+          </select>
+        </div>
+        <div style="display:flex; gap:6px;">
+          <button type="button" class="btn btn-sm" data-action="export-booking-csv">日誌CSV</button>
+          <button type="button" class="btn btn-primary btn-sm" data-action="open-booking-modal">＋ 予約追加</button>
+        </div>
+      </div>
+
+      <div id="bookingConflictAlert" class="alert-box" style="margin-bottom:10px;" hidden></div>
+
+      <div class="panel" style="padding:10px;">
+        <div class="cal-grid cal-head">
+          <div style="color:var(--danger);">日</div><div>月</div><div>火</div><div>水</div><div>木</div><div>金</div><div style="color:var(--info);">土</div>
+        </div>
+        <div id="bookingCalendarGrid" class="cal-grid"></div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-title">
+          <span id="bookingDayListTitle">選択日の予約・運行日誌</span>
+          <button type="button" class="btn btn-sm" data-action="open-booking-modal" data-use-selected-date="1">この日に追加</button>
+        </div>
+        <div id="bookingList" class="visitor-list"></div>
       </div>
     </section>
   </main>
 
-  <nav class="bottom-nav">
-    <button class="nav-btn active" data-view="visitors">来店管理</button>
-    <button class="nav-btn" data-view="cpo">CPO判定</button>
-    <button class="nav-btn" data-view="assets">予約・備品</button>
-    <button class="nav-btn" data-view="stats">集計・査定</button>
-  </nav>
+  <!-- 来店受付モーダル -->
+  <div id="visitorModalBackdrop" class="modal-backdrop" hidden>
+    <form id="visitorForm" class="modal">
+      <div class="toolbar" style="margin:0;">
+        <strong id="visitorModalTitle">新規受付</strong>
+        <button type="button" class="btn btn-sm" data-action="close-visitor-modal">閉じる</button>
+      </div>
 
-  <!-- 新規受付・編集モーダル -->
-  <dialog id="visitorDialog">
-    <form id="visitorForm" method="dialog">
-      <div class="dialog-body">
-        <div class="card-title" id="visitorDialogTitle">新規受付</div>
-        <input type="hidden" id="visitorId" />
+      <div class="form-section">
+        <div class="section-title">お客様情報</div>
         <div class="form-grid">
-          <label>来店日時
-            <input type="datetime-local" id="visitTime" required />
+          <label>来店日 <input type="date" id="visitorDate" required /></label>
+          <label>来店予定（30分刻み・区分）
+            <select id="visitorScheduledSlot"></select>
           </label>
-          <label>お客様名
-            <input type="text" id="customerName" placeholder="例：山田 太郎 様" required />
+        </div>
+        <div class="form-grid" id="scheduledCustomWrap" hidden>
+          <label>予定時間（例外手入力）
+            <input type="time" id="visitorScheduledCustomTime" />
           </label>
-          <label>担当SC
-            <input type="text" id="scName" placeholder="例：佐藤" />
+        </div>
+        <div class="form-grid">
+          <label>実来店時間（当日・1分単位）
+            <div class="actual-time-row">
+              <input type="time" id="visitorTime" />
+              <button type="button" class="btn btn-sm" data-action="stamp-now-visit-time">今すぐ</button>
+            </div>
           </label>
+          <label>お客様名 <input type="text" id="visitorName" required placeholder="例：山田 太郎" /></label>
+        </div>
+        <div class="form-grid">
           <label>お客様種別
             <select id="customerType">
-              <option value="既存">既存</option>
+              <option value="">選択してください</option>
+              <option value="CR">CR</option>
               <option value="新規">新規</option>
-              <option value="紹介">紹介</option>
+              <option value="再来店">再来店</option>
+              <option value="非CPO">非CPO</option>
             </select>
           </label>
-        </div>
-
-        <label style="margin-bottom:10px;">ナンバー（4分割）
-          <div class="plate-box">
-            <input type="text" id="plateArea" placeholder="福井" />
-            <input type="text" id="plateClass" placeholder="580" />
-            <input type="text" id="plateKana" placeholder="あ" />
-            <input type="text" id="plateNum" placeholder="12-34" />
+          <div class="form-grid" style="gap:8px;">
+            <label>来店人数：男性 <input type="number" id="guestMale" min="0" inputmode="numeric" value="0" /></label>
+            <label>来店人数：女性 <input type="number" id="guestFemale" min="0" inputmode="numeric" value="0" /></label>
           </div>
-        </label>
-
-        <div class="form-grid">
-          <label>来店人数：男性
-            <input type="number" id="guestMale" min="0" inputmode="numeric" value="1" />
-          </label>
-          <label>来店人数：女性
-            <input type="number" id="guestFemale" min="0" inputmode="numeric" value="0" />
-          </label>
         </div>
-
         <div class="form-grid" style="align-items:center;">
           <label class="check-inline">
             <input type="checkbox" id="scMetCheck" />
@@ -444,7 +751,6 @@
             アンケート獲得済
           </label>
         </div>
-
         <div id="surveyDetailWrap" class="form-grid" hidden>
           <label>アンケート種別
             <select id="surveyType">
@@ -454,592 +760,99 @@
           </label>
           <div id="surveyHintBox" class="meta-row" style="align-items:center; font-size:11.5px; color:var(--accent-dark);"></div>
         </div>
+        <div class="form-grid">
+          <label>担当SC <select id="visitorSc"></select></label>
+          <label>担当サービススタッフ <select id="visitorServiceStaff"></select></label>
+        </div>
+      </div>
 
-        <div style="margin-bottom:10px;">
-          <div class="brand-sub" style="margin-bottom:6px;font-weight:700;">来店目的</div>
-          <div class="chips" id="purposeChips">
-            <button type="button" class="chip" data-purpose="点検">点検</button>
-            <button type="button" class="chip" data-purpose="商談">商談</button>
-            <button type="button" class="chip" data-purpose="査定">査定</button>
-            <button type="button" class="chip" data-purpose="修理">修理</button>
-            <button type="button" class="chip" data-purpose="洗車">洗車</button>
-            <button type="button" class="chip" data-purpose="その他">その他</button>
-          </div>
+      <div class="form-section">
+        <div class="section-title">来店目的</div>
+        <div id="purposeChips" style="display:flex; flex-wrap:wrap; gap:6px;"></div>
+
+        <div id="testDriveWrap" style="display:grid; gap:8px;" hidden>
+          <div style="font-size:12px; font-weight:600; color:var(--muted);">試乗車</div>
+          <div id="testDriveList" style="display:grid; gap:8px;"></div>
+          <div><button type="button" class="btn btn-sm" data-action="add-test-drive">＋ 試乗車を追加</button></div>
         </div>
 
-        <div class="form-grid">
+        <label id="purposeOtherWrap" hidden>その他内容（直接入力）
+          <input type="text" id="purposeOtherText" placeholder="例：書類受け取り / 相談" />
+        </label>
+        <div id="maintenanceDetailWrap" class="form-grid" hidden>
           <label>点検種別
             <select id="maintenanceType">
-              <option value="">選択なし</option>
-              <option value="1ケア">1ケア（G-Link開通1ヶ月後）</option>
-              <option value="6ヶ月">6ヶ月点検</option>
-              <option value="12点">12点点検</option>
-              <option value="車検">初回車検・車検</option>
+              <option value="">選択してください</option>
+              <option value="車検">車検</option>
+              <option value="12点">12点</option>
+              <option value="6ケア">6ケア</option>
+              <option value="1ケア">1ケア</option>
+              <option value="その他">その他</option>
             </select>
           </label>
-          <label>査定メモ（入力で査定実績にも反映）
-            <input type="text" id="appraisalMemo" placeholder="例：RX350 査定・概算提示" />
+          <label id="maintenanceOtherWrap" hidden>点検その他内容
+            <select id="maintenanceOtherType">
+              <option value="">選択してください</option>
+              <option value="タイヤ交換">タイヤ交換</option>
+              <option value="BP">BP</option>
+              <option value="空気圧チェック">空気圧チェック</option>
+              <option value="電池交換">電池交換</option>
+            </select>
           </label>
         </div>
+      </div>
 
-        <label>備考
-          <textarea id="notes" rows="2" placeholder="待ち時間・ドリンク要望など"></textarea>
+      <div class="form-section">
+        <div class="section-title">来店車種</div>
+        <div class="form-grid">
+          <label>来店車種 <select id="visitorVehicleSelect"></select></label>
+        </div>
+        <div id="manualVehicleWrap" class="form-grid" hidden>
+          <label>メーカー
+            <select id="manualMaker">
+              <option value="">選択してください</option>
+              <option value="トヨタ">トヨタ</option>
+              <option value="日産">日産</option>
+              <option value="ホンダ">ホンダ</option>
+              <option value="マツダ">マツダ</option>
+              <option value="スバル">スバル</option>
+              <option value="スズキ">スズキ</option>
+              <option value="ダイハツ">ダイハツ</option>
+              <option value="三菱">三菱</option>
+              <option value="メルセデス・ベンツ">メルセデス・ベンツ</option>
+              <option value="BMW">BMW</option>
+              <option value="アウディ">アウディ</option>
+              <option value="フォルクスワーゲン">フォルクスワーゲン</option>
+              <option value="ポルシェ">ポルシェ</option>
+              <option value="ボルボ">ボルボ</option>
+              <option value="MINI">MINI</option>
+              <option value="ランドローバー">ランドローバー</option>
+              <option value="ジープ">ジープ</option>
+              <option value="テスラ">テスラ</option>
+              <option value="その他">その他</option>
+            </select>
+          </label>
+          <label>車種（直接入力） <input type="text" id="manualModel" placeholder="例：プリウス / クラウン" /></label>
+        </div>
+        <div class="plate-grid">
+          <label>支局
+            <select id="plateOfficeSelect">
+              <option value="福井">福井</option>
+              <option value="OTHER">その他（手入力）</option>
+            </select>
+          </label>
+          <label>分類番号 <input type="text" id="plateClass" inputmode="numeric" placeholder="300" /></label>
+          <label>ひらがな <input type="text" id="plateKana" placeholder="あ" /></label>
+          <label>一連指定番号 <input type="text" id="plateNumber" inputmode="numeric" placeholder="12-34" /></label>
+        </div>
+        <label id="plateOfficeCustomWrap" hidden>支局（手入力）
+          <input type="text" id="plateOfficeCustom" placeholder="例：金沢 / 品川" />
         </label>
+        <label class="check-inline"><input type="checkbox" id="appraisalCheck" /> 査定実施</label>
       </div>
-      <div class="dialog-foot">
-        <button type="button" id="deleteVisitorBtn" class="ghost" style="margin-right:auto;color:#b91c1c;display:none;">削除</button>
-        <button type="button" id="cancelVisitorBtn">キャンセル</button>
-        <button type="submit" class="primary">保存</button>
-      </div>
-    </form>
-  </dialog>
 
-  <script>
-    const STORAGE_KEY = 'lexus_fukui_ops_v2';
-    const todayStr = () => new Date().toISOString().slice(0, 10);
-    const nowLocalStr = () => {
-      const d = new Date();
-      d.setMinutes(d.getMinutes() - d.getTimezoneOffset());
-      return d.toISOString().slice(0, 16);
-    };
-
-    const defaultData = () => ({
-      visitors: [
-        {
-          id: 'v1',
-          visitTime: `${todayStr()}T10:00`,
-          customerName: '高橋 健一 様',
-          scName: '佐藤',
-          customerType: '既存',
-          plate: { area: '福井', classNo: '380', kana: 'む', num: '10-24' },
-          guestMale: 1,
-          guestFemale: 1,
-          scMet: true,
-          surveyDone: true,
-          surveyType: 'Tアカアンケート',
-          purposes: ['点検', '査定'],
-          maintenanceType: '1ケア',
-          appraisalMemo: 'NX350h 下取査定',
-          notes: 'ホットコーヒー希望'
-        },
-        {
-          id: 'v2',
-          visitTime: `${todayStr()}T13:30`,
-          customerName: '中村 美咲 様',
-          scName: '鈴木',
-          customerType: '既存',
-          plate: { area: '福井', classNo: '581', kana: 'さ', num: '44-09' },
-          guestMale: 0,
-          guestFemale: 2,
-          scMet: true,
-          surveyDone: true,
-          surveyType: 'QRアンケート',
-          purposes: ['点検'],
-          maintenanceType: '車検',
-          appraisalMemo: '',
-          notes: 'Tアカ期限切れのためQR案内'
-        },
-        {
-          id: 'v3',
-          visitTime: `${todayStr()}T15:00`,
-          customerName: '斉藤 浩二 様',
-          scName: '佐藤',
-          customerType: '新規',
-          plate: { area: '石川', classNo: '300', kana: 'た', num: '88-12' },
-          guestMale: 1,
-          guestFemale: 0,
-          scMet: false,
-          surveyDone: false,
-          surveyType: '',
-          purposes: ['商談', '査定'],
-          maintenanceType: '',
-          appraisalMemo: '他社SUV 査定',
-          notes: ''
-        }
-      ],
-      bookings: [
-        { id: 'b1', vehicle: '積載車（ローダー）', date: todayStr(), slot: '午前', purpose: 'CPO入庫回送', sc: '佐藤' },
-        { id: 'b2', vehicle: 'プロボックス', date: todayStr(), slot: '午後', purpose: '書類回収・登録', sc: '鈴木' }
-      ],
-      gifts: [
-        { id: 'g1', name: 'オリジナルドリップコーヒー', qty: 24, min: 10 },
-        { id: 'g2', name: '来店記念エコバッグ', qty: 8, min: 10 }
-      ]
-    });
-
-    function loadState() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (!raw) return defaultData();
-        const parsed = JSON.parse(raw);
-        return { ...defaultData(), ...parsed };
-      } catch {
-        return defaultData();
-      }
-    }
-
-    let state = loadState();
-    let selectedPurposes = [];
-    let statsPeriod = 'day';
-
-    function saveState() {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-    }
-
-    function escapeHtml(str) {
-      return String(str ?? '')
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;');
-    }
-
-    function syncSurveyUi() {
-      const done = Boolean(document.getElementById('surveyDoneCheck')?.checked);
-      const wrap = document.getElementById('surveyDetailWrap');
-      if (wrap) {
-        wrap.hidden = !done;
-        wrap.style.display = done ? '' : 'none';
-      }
-      const hint = document.getElementById('surveyHintBox');
-      if (!hint) return;
-      const hasMaint = selectedPurposes.includes('点検');
-      const mType = document.getElementById('maintenanceType')?.value || '';
-      const isTAccountTarget = hasMaint && ['1ケア', '12点', '車検'].includes(mType);
-      if (isTAccountTarget) {
-        hint.textContent = '※Tアカ配信対象（配信から30日以内か確認／期限切れ時はQRアンケート）';
-      } else {
-        hint.textContent = '※初回車検終了後や期限切れの場合はQRアンケートを選択';
-      }
-    }
-
-    function renderPurposeChips() {
-      document.querySelectorAll('#purposeChips .chip').forEach(btn => {
-        btn.classList.toggle('selected', selectedPurposes.includes(btn.dataset.purpose));
-      });
-      syncSurveyUi();
-    }
-
-    function openVisitorModal(record = null) {
-      const dlg = document.getElementById('visitorDialog');
-      document.getElementById('visitorDialogTitle').textContent = record ? '受付内容の編集' : '新規受付';
-      document.getElementById('visitorId').value = record?.id || '';
-      document.getElementById('visitTime').value = record?.visitTime || nowLocalStr();
-      document.getElementById('customerName').value = record?.customerName || '';
-      document.getElementById('scName').value = record?.scName || '';
-      document.getElementById('customerType').value = record?.customerType || '既存';
-      document.getElementById('plateArea').value = record?.plate?.area || '福井';
-      document.getElementById('plateClass').value = record?.plate?.classNo || '';
-      document.getElementById('plateKana').value = record?.plate?.kana || '';
-      document.getElementById('plateNum').value = record?.plate?.num || '';
-
-      document.getElementById('guestMale').value = record?.guestMale ?? 1;
-      document.getElementById('guestFemale').value = record?.guestFemale ?? 0;
-      document.getElementById('scMetCheck').checked = Boolean(record?.scMet);
-      document.getElementById('surveyDoneCheck').checked = Boolean(record?.surveyDone);
-      document.getElementById('surveyType').value = record?.surveyType || 'Tアカアンケート';
-
-      selectedPurposes = [...(record?.purposes || ['点検'])];
-      renderPurposeChips();
-
-      document.getElementById('maintenanceType').value = record?.maintenanceType || '';
-      document.getElementById('appraisalMemo').value = record?.appraisalMemo || '';
-      document.getElementById('notes').value = record?.notes || '';
-
-      const delBtn = document.getElementById('deleteVisitorBtn');
-      delBtn.style.display = record ? 'inline-block' : 'none';
-      dlg.showModal();
-    }
-
-    function renderVisitors() {
-      const dateFilter = document.getElementById('filterDate').value;
-      const q = (document.getElementById('filterQuery').value || '').trim().toLowerCase();
-
-      const rows = state.visitors
-        .filter(r => {
-          if (dateFilter && !(r.visitTime || '').startsWith(dateFilter)) return false;
-          if (!q) return true;
-          const plateStr = `${r.plate?.area || ''}${r.plate?.classNo || ''}${r.plate?.kana || ''}${r.plate?.num || ''}`.toLowerCase();
-          return (
-            (r.customerName || '').toLowerCase().includes(q) ||
-            (r.scName || '').toLowerCase().includes(q) ||
-            plateStr.includes(q)
-          );
-        })
-        .sort((a, b) => (b.visitTime || '').localeCompare(a.visitTime || ''));
-
-      document.getElementById('visitorCountLabel').textContent = `${rows.length}件`;
-      const container = document.getElementById('visitorList');
-      if (!rows.length) {
-        container.innerHTML = '<div class="card empty">該当する来店データがありません。</div>';
-        return;
-      }
-
-      container.innerHTML = rows.map(r => {
-        const m = Math.max(0, Number(r.guestMale || 0));
-        const f = Math.max(0, Number(r.guestFemale || 0));
-        const plateText = [r.plate?.area, r.plate?.classNo, r.plate?.kana, r.plate?.num].filter(Boolean).join(' ');
-        const surveyBadge = r.surveyDone
-          ? `<span class="badge badge-info">${escapeHtml(r.surveyType === 'QRアンケート' ? 'QR' : 'Tアカ')}</span>`
-          : '';
-        const scBadge = r.scMet ? '<span class="badge badge-cpo">面着済</span>' : '<span class="badge badge-warn">面着未</span>';
-
-        const detailLines = [
-          `人数: 計${m + f}名（男${m} / 女${f}）`,
-          `SC面着: ${r.scMet ? '済' : '未'}`,
-          `アンケート: ${r.surveyDone ? `獲得済（${r.surveyType || 'Tアカアンケート'}）` : '未獲得'}`
-        ];
-        if (r.maintenanceType) detailLines.push(`点検: ${r.maintenanceType}`);
-        if (r.appraisalMemo) detailLines.push(`査定: ${r.appraisalMemo}`);
-        if (r.notes) detailLines.push(`備考: ${r.notes}`);
-
-        return `
-          <div class="list-item">
-            <div class="item-top">
-              <div>
-                <div class="item-title">
-                  ${escapeHtml(r.customerName)}
-                  ${scBadge}
-                  ${surveyBadge}
-                </div>
-                <div class="meta-row">
-                  <span>${escapeHtml((r.visitTime || '').replace('T', ' '))}</span>
-                  <span>担当SC: ${escapeHtml(r.scName || '未設定')}</span>
-                  <span>${escapeHtml(r.customerType || '')}</span>
-                  ${plateText ? `<span>${escapeHtml(plateText)}</span>` : ''}
-                </div>
-              </div>
-              <button class="small" onclick="openVisitorModalById('${escapeHtml(r.id)}')">編集</button>
-            </div>
-            <div class="meta-row">
-              ${(r.purposes || []).map(p => `<span class="badge badge-cpo">${escapeHtml(p)}</span>`).join('')}
-            </div>
-            <div class="meta-row">${detailLines.map(d => `<span>${escapeHtml(d)}</span>`).join(' / ')}</div>
-          </div>
-        `;
-      }).join('');
-    }
-
-    window.openVisitorModalById = (id) => {
-      const rec = state.visitors.find(v => v.id === id);
-      if (rec) openVisitorModal(rec);
-    };
-
-    function renderCpo() {
-      const year = Number(document.getElementById('cpoYear').value || 0);
-      const km = Number(document.getElementById('cpoKm').value || 0);
-      const noRepair = document.getElementById('cpoRepair').checked;
-      const hasService = document.getElementById('cpoService').checked;
-      const currentYear = new Date().getFullYear();
-      const age = currentYear - year;
-      const ok = age <= 7 && km <= 70000 && noRepair && hasService;
-      document.getElementById('cpoResult').innerHTML = ok
-        ? `<strong>判定：CPO適合目安</strong>（経過年数 ${age}年 / 走行 ${km.toLocaleString()}km）`
-        : `<strong>判定：要確認（基準外の可能性）</strong>（経過年数 ${age}年 / 走行 ${km.toLocaleString()}km / 修復歴なし:${noRepair ? '○' : '×'} / 記録簿:${hasService ? '○' : '×'}）`;
-    }
-
-    function renderAssets() {
-      document.getElementById('bookingList').innerHTML = state.bookings.map(b => `
-        <div class="list-item">
-          <div class="item-top">
-            <div>
-              <div class="item-title">${escapeHtml(b.vehicle)} <span class="badge badge-info">${escapeHtml(b.slot)}</span></div>
-              <div class="meta-row"><span>${escapeHtml(b.date)}</span><span>${escapeHtml(b.purpose)}</span><span>担当: ${escapeHtml(b.sc)}</span></div>
-            </div>
-          </div>
-        </div>
-      `).join('');
-
-      document.getElementById('giftList').innerHTML = state.gifts.map(g => {
-        const low = g.qty <= g.min;
-        return `
-          <div class="list-item">
-            <div class="item-top">
-              <div>
-                <div class="item-title">${escapeHtml(g.name)} ${low ? '<span class="badge badge-warn">残少</span>' : ''}</div>
-                <div class="meta-row"><span>在庫: ${g.qty}個（発注点: ${g.min}個）</span></div>
-              </div>
-              <div style="display:flex;gap:4px;">
-                <button class="small" onclick="adjustGift('${escapeHtml(g.id)}', -1)">-1</button>
-                <button class="small" onclick="adjustGift('${escapeHtml(g.id)}', 1)">+1</button>
-              </div>
-            </div>
-          </div>
-        `;
-      }).join('');
-    }
-
-    window.adjustGift = (id, delta) => {
-      const g = state.gifts.find(x => x.id === id);
-      if (!g) return;
-      g.qty = Math.max(0, g.qty + delta);
-      saveState();
-      renderAssets();
-    };
-
-    function getFilteredStatsVisitors() {
-      const baseDate = document.getElementById('statsDate').value || todayStr();
-      const scFilter = document.getElementById('statsScFilter').value || '';
-      const monthPrefix = baseDate.slice(0, 7);
-
-      return state.visitors.filter(v => {
-        const vt = v.visitTime || '';
-        if (statsPeriod === 'day' && !vt.startsWith(baseDate)) return false;
-        if (statsPeriod === 'month' && !vt.startsWith(monthPrefix)) return false;
-        if (scFilter && (v.scName || '未設定') !== scFilter) return false;
-        return true;
-      });
-    }
-
-    function renderStats() {
-      const scSelect = document.getElementById('statsScFilter');
-      const prevSc = scSelect.value;
-      const scNames = [...new Set(state.visitors.map(v => v.scName || '未設定'))].sort();
-      scSelect.innerHTML = '<option value="">全SC</option>' + scNames.map(s => `<option value="${escapeHtml(s)}">${escapeHtml(s)}</option>`).join('');
-      if (scNames.includes(prevSc)) scSelect.value = prevSc;
-
-      const rows = getFilteredStatsVisitors();
-      const groupCount = rows.length;
-      const maleTotal = rows.reduce((sum, r) => sum + Math.max(0, Number(r.guestMale || 0)), 0);
-      const femaleTotal = rows.reduce((sum, r) => sum + Math.max(0, Number(r.guestFemale || 0)), 0);
-      const guestTotal = maleTotal + femaleTotal;
-      const scMetCount = rows.filter(r => r.scMet).length;
-      const tAccountCount = rows.filter(r => r.surveyDone && r.surveyType !== 'QRアンケート').length;
-      const qrCount = rows.filter(r => r.surveyDone && r.surveyType === 'QRアンケート').length;
-      const surveyTotal = tAccountCount + qrCount;
-      const appraisalCount = rows.filter(r => (r.purposes || []).includes('査定') || Boolean((r.appraisalMemo || '').trim())).length;
-
-      const scMetRate = groupCount ? Math.round((scMetCount / groupCount) * 100) : 0;
-      const surveyRate = groupCount ? Math.round((surveyTotal / groupCount) * 100) : 0;
-
-      document.getElementById('statsKpiGrid').innerHTML = `
-        <div class="kpi">
-          <div class="kpi-label">来店組数</div>
-          <div class="kpi-value">${groupCount}組</div>
-          <div class="kpi-sub">査定実績: ${appraisalCount}件</div>
-        </div>
-        <div class="kpi">
-          <div class="kpi-label">来店人数（合計）</div>
-          <div class="kpi-value">${guestTotal}名</div>
-          <div class="kpi-sub">男性 ${maleTotal}名 / 女性 ${femaleTotal}名</div>
-        </div>
-        <div class="kpi">
-          <div class="kpi-label">担当SC 面着数</div>
-          <div class="kpi-value">${scMetCount}件</div>
-          <div class="kpi-sub">面着率 ${scMetRate}%</div>
-        </div>
-        <div class="kpi">
-          <div class="kpi-label">アンケート獲得計</div>
-          <div class="kpi-value">${surveyTotal}件</div>
-          <div class="kpi-sub">獲得率 ${surveyRate}%（Tアカ ${tAccountCount} / QR ${qrCount}）</div>
-        </div>
-      `;
-
-      document.getElementById('statsBreakdownGrid').innerHTML = `
-        <div class="kpi">
-          <div class="kpi-label">男女別 来店人数</div>
-          <div class="kpi-value">男 ${maleTotal} / 女 ${femaleTotal}</div>
-          <div class="kpi-sub">合計 ${guestTotal}名</div>
-        </div>
-        <div class="kpi">
-          <div class="kpi-label">Tアカアンケート獲得</div>
-          <div class="kpi-value">${tAccountCount}件</div>
-          <div class="kpi-sub">配信後30日以内の優先獲得分</div>
-        </div>
-        <div class="kpi">
-          <div class="kpi-label">QRアンケート獲得</div>
-          <div class="kpi-value">${qrCount}件</div>
-          <div class="kpi-sub">期限切れ・初回車検終了後など</div>
-        </div>
-      `;
-
-      document.getElementById('statsSurveyNote').textContent =
-        `集計サマリー：${groupCount}組（男${maleTotal}名・女${femaleTotal}名）／SC面着${scMetCount}件／アンケート${surveyTotal}件（Tアカ${tAccountCount}件・QR${qrCount}件）`;
-
-      const bySc = new Map();
-      rows.forEach(r => {
-        const key = r.scName || '未設定';
-        if (!bySc.has(key)) {
-          bySc.set(key, { sc: key, groups: 0, male: 0, female: 0, scMet: 0, tAcc: 0, qr: 0, appraisals: 0 });
-        }
-        const item = bySc.get(key);
-        item.groups += 1;
-        item.male += Math.max(0, Number(r.guestMale || 0));
-        item.female += Math.max(0, Number(r.guestFemale || 0));
-        if (r.scMet) item.scMet += 1;
-        if (r.surveyDone) {
-          if (r.surveyType === 'QRアンケート') item.qr += 1;
-          else item.tAcc += 1;
-        }
-        if ((r.purposes || []).includes('査定') || Boolean((r.appraisalMemo || '').trim())) {
-          item.appraisals += 1;
-        }
-      });
-
-      const scRows = [...bySc.values()].sort((a, b) => b.groups - a.groups);
-      document.getElementById('statsScTableBody').innerHTML = scRows.length
-        ? scRows.map(s => `
-            <tr>
-              <td><strong>${escapeHtml(s.sc)}</strong></td>
-              <td>${s.groups}</td>
-              <td>${s.male + s.female} (${s.male}/${s.female})</td>
-              <td>${s.scMet}</td>
-              <td>${s.tAcc + s.qr}</td>
-              <td>${s.tAcc}</td>
-              <td>${s.qr}</td>
-              <td>${s.appraisals}</td>
-            </tr>
-          `).join('')
-        : '<tr><td colspan="8" class="empty">対象データがありません</td></tr>';
-
-      const appraisals = rows.filter(r => (r.purposes || []).includes('査定') || Boolean((r.appraisalMemo || '').trim()));
-      document.getElementById('appraisalList').innerHTML = appraisals.length
-        ? appraisals.map(r => `
-            <div class="list-item">
-              <div class="item-top">
-                <div>
-                  <div class="item-title">${escapeHtml(r.customerName)} <span class="badge badge-cpo">査定</span></div>
-                  <div class="meta-row">
-                    <span>${escapeHtml((r.visitTime || '').replace('T', ' '))}</span>
-                    <span>担当SC: ${escapeHtml(r.scName || '未設定')}</span>
-                    <span>${escapeHtml(r.appraisalMemo || '査定目的')}</span>
-                  </div>
-                </div>
-              </div>
-            </div>
-          `).join('')
-        : '<div class="empty">対象期間の査定実績はありません。</div>';
-    }
-
-    function initEvents() {
-      document.querySelectorAll('.nav-btn').forEach(btn => {
-        btn.addEventListener('click', () => {
-          const view = btn.dataset.view;
-          document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b === btn));
-          document.querySelectorAll('.view').forEach(v => v.classList.toggle('active', v.id === `view-${view}`));
-          if (view === 'stats') renderStats();
-          if (view === 'assets') renderAssets();
-        });
-      });
-
-      document.getElementById('quickAddBtn').addEventListener('click', () => openVisitorModal(null));
-      document.getElementById('cancelVisitorBtn').addEventListener('click', () => document.getElementById('visitorDialog').close());
-
-      document.getElementById('deleteVisitorBtn').addEventListener('click', () => {
-        const id = document.getElementById('visitorId').value;
-        state.visitors = state.visitors.filter(v => v.id !== id);
-        saveState();
-        document.getElementById('visitorDialog').close();
-        renderVisitors();
-        renderStats();
-      });
-
-      document.getElementById('purposeChips').addEventListener('click', (e) => {
-        const chip = e.target.closest('.chip');
-        if (!chip) return;
-        const p = chip.dataset.purpose;
-        if (selectedPurposes.includes(p)) {
-          selectedPurposes = selectedPurposes.filter(x => x !== p);
-        } else {
-          selectedPurposes.push(p);
-        }
-        renderPurposeChips();
-      });
-
-      document.getElementById('visitorForm').addEventListener('change', (e) => {
-        const t = e.target;
-        if (t.id === 'surveyDoneCheck' || t.id === 'maintenanceType') {
-          syncSurveyUi();
-        }
-      });
-
-      document.getElementById('visitorForm').addEventListener('submit', (e) => {
-        e.preventDefault();
-        const id = document.getElementById('visitorId').value || `v_${Date.now()}`;
-        const surveyDone = document.getElementById('surveyDoneCheck').checked;
-        const record = {
-          id,
-          visitTime: document.getElementById('visitTime').value,
-          customerName: document.getElementById('customerName').value.trim(),
-          scName: document.getElementById('scName').value.trim() || '未設定',
-          customerType: document.getElementById('customerType').value,
-          plate: {
-            area: document.getElementById('plateArea').value.trim(),
-            classNo: document.getElementById('plateClass').value.trim(),
-            kana: document.getElementById('plateKana').value.trim(),
-            num: document.getElementById('plateNum').value.trim()
-          },
-          guestMale: Math.max(0, Number(document.getElementById('guestMale').value || 0)),
-          guestFemale: Math.max(0, Number(document.getElementById('guestFemale').value || 0)),
-          scMet: document.getElementById('scMetCheck').checked,
-          surveyDone,
-          surveyType: surveyDone ? document.getElementById('surveyType').value : '',
-          purposes: [...selectedPurposes],
-          maintenanceType: document.getElementById('maintenanceType').value,
-          appraisalMemo: document.getElementById('appraisalMemo').value.trim(),
-          notes: document.getElementById('notes').value.trim()
-        };
-        const idx = state.visitors.findIndex(v => v.id === id);
-        if (idx >= 0) state.visitors[idx] = record;
-        else state.visitors.push(record);
-        saveState();
-        document.getElementById('visitorDialog').close();
-        renderVisitors();
-        renderStats();
-      });
-
-      document.getElementById('filterDate').addEventListener('change', renderVisitors);
-      document.getElementById('filterQuery').addEventListener('input', renderVisitors);
-
-      ['cpoYear', 'cpoKm', 'cpoRepair', 'cpoService'].forEach(id => {
-        document.getElementById(id).addEventListener('input', renderCpo);
-        document.getElementById(id).addEventListener('change', renderCpo);
-      });
-
-      document.getElementById('addBookingBtn').addEventListener('click', () => {
-        state.bookings.push({
-          id: `b_${Date.now()}`,
-          vehicle: '積載車（ローダー）',
-          date: todayStr(),
-          slot: '午後',
-          purpose: '回送追加',
-          sc: '未設定'
-        });
-        saveState();
-        renderAssets();
-      });
-
-      document.querySelectorAll('[data-period]').forEach(btn => {
-        btn.addEventListener('click', () => {
-          statsPeriod = btn.dataset.period;
-          document.querySelectorAll('[data-period]').forEach(b => b.classList.toggle('active-chip', b === btn));
-          renderStats();
-        });
-      });
-      document.getElementById('statsDate').addEventListener('change', renderStats);
-      document.getElementById('statsScFilter').addEventListener('change', renderStats);
-
-      document.getElementById('exportBtn').addEventListener('click', () => {
-        const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = `lexus-fukui-ops-${todayStr()}.json`;
-        a.click();
-        URL.revokeObjectURL(url);
-      });
-    }
-
-    (function boot() {
-      const today = todayStr();
-      document.getElementById('todayLabel').textContent = `${today} ｜ 担当SC面着・Tアカ/QR集計対応`;
-      document.getElementById('statsDate').value = today;
-      initEvents();
-      renderVisitors();
-      renderCpo();
-      renderAssets();
-      renderStats();
-    })();
-  </script>
-</body>
-</html>
+      <div id="appraisalFields" class="form-section" hidden>
+        <div class="section-title">査定実施・CPO判定</div>
+        <div class="form-grid">
+          <label>初度登録 <select id="appraisalYear"></select></label>
+          <label>走行距離 (km) <input type="text" id="appraisal
