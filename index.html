@@ -399,14 +399,35 @@
     .test-drive-row { display: flex; gap: 8px; align-items: center; }
     .test-drive-row select { flex: 1 1 auto; }
 
-    .modal-backdrop { position: fixed; inset: 0; z-index: 50; background: rgba(24, 27, 32, 0.48); display: flex; align-items: flex-start; justify-content: center; overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain; padding: 18px 12px; }
-    .modal { width: 100%; max-width: 700px; background: var(--panel); border-radius: 16px; border: 1px solid var(--border); padding: 16px; display: grid; gap: 14px; overflow-anchor: none; box-shadow: 0 18px 40px rgba(0, 0, 0, 0.2); }
+    .modal-backdrop { position: fixed; inset: 0; z-index: 50; background: rgba(24, 27, 32, 0.48); display: flex; align-items: flex-start; justify-content: center; overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain; padding: 18px 12px; overflow-anchor: none; }
+    .modal { width: 100%; max-width: 700px; background: var(--panel); border-radius: 16px; border: 1px solid var(--border); padding: 16px; display: grid; gap: 12px; overflow-anchor: none; box-shadow: 0 18px 40px rgba(0, 0, 0, 0.2); }
     .modal.modal-sm { max-width: 500px; margin-top: 6vh; }
 
+    .form-section,
+    .form-grid,
+    .visitor-modal-body { overflow-anchor: none; }
     .form-section { border: 1px solid var(--border); border-radius: 12px; padding: 12px; background: #fafbfd; display: grid; gap: 10px; min-width: 0; }
     .section-title { font-size: 12px; font-weight: 700; color: var(--accent); letter-spacing: 0.03em; }
     .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); gap: 10px; min-width: 0; }
     @media (max-width: 560px) { .form-grid { grid-template-columns: 1fr; } }
+
+    .guest-pair {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 6px;
+      align-items: end;
+    }
+    .guest-pair label { gap: 2px; font-size: 11.5px; }
+    .guest-pair input { padding: 7px 8px; font-size: 14px; }
+
+    .check-row-compact {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px 18px;
+      align-items: center;
+      padding-top: 2px;
+    }
+
     .actual-time-row { display: flex; gap: 6px; align-items: center; }
     .actual-time-row input { flex: 1 1 auto; }
     .actual-time-row button { flex: 0 0 auto; white-space: nowrap; }
@@ -414,7 +435,7 @@
     .plate-grid { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr) minmax(0, 0.85fr) minmax(0, 1.25fr); gap: 8px; min-width: 0; }
     @media (max-width: 480px) { .plate-grid { grid-template-columns: 1fr 1fr; } }
 
-    label { display: grid; gap: 4px; font-size: 12px; font-weight: 600; color: var(--muted); min-width: 0; }
+    label { display: grid; gap: 4px; font-size: 12px; font-weight: 600; color: var(--muted); min-width: 0; overflow-anchor: none; }
     .req-mark { color: var(--danger); font-weight: 800; margin-left: 2px; }
     input, select, textarea { width: 100%; min-width: 0; max-width: 100%; padding: 9px 10px; border-radius: 9px; border: 1px solid var(--border); background: var(--panel); color: var(--text); font-size: 15px; touch-action: manipulation; font-family: inherit; }
     input[type="date"], input[type="time"] { display: block; -webkit-appearance: none; appearance: none; }
@@ -676,193 +697,195 @@
         <button type="button" class="btn btn-sm" data-action="close-visitor-modal">閉じる</button>
       </div>
 
-      <div class="form-section">
-        <div class="section-title">お客様情報</div>
-        <div class="form-grid">
-          <label>来店日 <input type="date" id="visitorDate" required /></label>
-          <label>来店予定（30分刻み・区分）
-            <select id="visitorScheduledSlot"></select>
-          </label>
-        </div>
-        <div class="form-grid" id="scheduledCustomWrap" hidden>
-          <label>予定時間（例外手入力）
-            <input type="time" id="visitorScheduledCustomTime" />
-          </label>
-        </div>
-        <div class="form-grid">
-          <label>実来店時間（当日・1分単位）
-            <div class="actual-time-row">
-              <input type="time" id="visitorTime" />
-              <button type="button" class="btn btn-sm" data-action="stamp-now-visit-time">今すぐ</button>
+      <div class="visitor-modal-body" style="display:grid; gap:12px;">
+        <div class="form-section">
+          <div class="section-title">お客様情報</div>
+          <div class="form-grid">
+            <label>来店日 <input type="date" id="visitorDate" required /></label>
+            <label>来店予定（30分刻み・区分）
+              <select id="visitorScheduledSlot"></select>
+            </label>
+          </div>
+          <div class="form-grid" id="scheduledCustomWrap" hidden>
+            <label>予定時間（例外手入力）
+              <input type="time" id="visitorScheduledCustomTime" />
+            </label>
+          </div>
+          <div class="form-grid">
+            <label>実来店時間（当日・1分単位）
+              <div class="actual-time-row">
+                <input type="time" id="visitorTime" />
+                <button type="button" class="btn btn-sm" data-action="stamp-now-visit-time">今すぐ</button>
+              </div>
+            </label>
+            <label>お客様名 <input type="text" id="visitorName" required placeholder="例：山田 太郎" /></label>
+          </div>
+          <div class="form-grid">
+            <label>お客様種別
+              <select id="customerType">
+                <option value="">選択してください</option>
+                <option value="CR">CR</option>
+                <option value="新規">新規</option>
+                <option value="再来店">再来店</option>
+                <option value="非CPO">非CPO</option>
+              </select>
+            </label>
+            <div class="guest-pair">
+              <label>男性 <input type="number" id="guestMale" min="0" inputmode="numeric" placeholder="0" /></label>
+              <label>女性 <input type="number" id="guestFemale" min="0" inputmode="numeric" placeholder="0" /></label>
             </div>
-          </label>
-          <label>お客様名 <input type="text" id="visitorName" required placeholder="例：山田 太郎" /></label>
-        </div>
-        <div class="form-grid">
-          <label>お客様種別
-            <select id="customerType">
-              <option value="">選択してください</option>
-              <option value="CR">CR</option>
-              <option value="新規">新規</option>
-              <option value="再来店">再来店</option>
-              <option value="非CPO">非CPO</option>
-            </select>
-          </label>
-          <div class="form-grid" style="gap:8px;">
-            <label>来店人数：男性 <input type="number" id="guestMale" min="0" inputmode="numeric" value="0" /></label>
-            <label>来店人数：女性 <input type="number" id="guestFemale" min="0" inputmode="numeric" value="0" /></label>
+          </div>
+          <div class="check-row-compact">
+            <label class="check-inline">
+              <input type="checkbox" id="scMetCheck" />
+              担当SC 面着済
+            </label>
+            <label class="check-inline">
+              <input type="checkbox" id="surveyDoneCheck" />
+              アンケート獲得済
+            </label>
+          </div>
+          <div id="surveyDetailWrap" class="form-grid" hidden>
+            <label>アンケート種別
+              <select id="surveyType">
+                <option value="Tアカアンケート">Tアカアンケート（優先）</option>
+                <option value="QRアンケート">QRアンケート（期限切れ・対象外時）</option>
+              </select>
+            </label>
+            <div id="surveyHintBox" class="meta-row" style="align-items:center; font-size:11.5px; color:var(--accent-dark);"></div>
+          </div>
+          <div class="form-grid">
+            <label>担当SC <select id="visitorSc"></select></label>
+            <label>担当サービススタッフ <select id="visitorServiceStaff"></select></label>
           </div>
         </div>
-        <div class="form-grid" style="align-items:center;">
-          <label class="check-inline">
-            <input type="checkbox" id="scMetCheck" />
-            担当SC 面着済
-          </label>
-          <label class="check-inline">
-            <input type="checkbox" id="surveyDoneCheck" />
-            アンケート獲得済
-          </label>
-        </div>
-        <div id="surveyDetailWrap" class="form-grid" hidden>
-          <label>アンケート種別
-            <select id="surveyType">
-              <option value="Tアカアンケート">Tアカアンケート（優先）</option>
-              <option value="QRアンケート">QRアンケート（期限切れ・対象外時）</option>
-            </select>
-          </label>
-          <div id="surveyHintBox" class="meta-row" style="align-items:center; font-size:11.5px; color:var(--accent-dark);"></div>
-        </div>
-        <div class="form-grid">
-          <label>担当SC <select id="visitorSc"></select></label>
-          <label>担当サービススタッフ <select id="visitorServiceStaff"></select></label>
-        </div>
-      </div>
 
-      <div class="form-section">
-        <div class="section-title">来店目的</div>
-        <div id="purposeChips" style="display:flex; flex-wrap:wrap; gap:6px;"></div>
+        <div class="form-section">
+          <div class="section-title">来店目的</div>
+          <div id="purposeChips" style="display:flex; flex-wrap:wrap; gap:6px;"></div>
 
-        <div id="testDriveWrap" style="display:grid; gap:8px;" hidden>
-          <div style="font-size:12px; font-weight:600; color:var(--muted);">試乗車</div>
-          <div id="testDriveList" style="display:grid; gap:8px;"></div>
-          <div><button type="button" class="btn btn-sm" data-action="add-test-drive">＋ 試乗車を追加</button></div>
+          <div id="testDriveWrap" style="display:grid; gap:8px;" hidden>
+            <div style="font-size:12px; font-weight:600; color:var(--muted);">試乗車</div>
+            <div id="testDriveList" style="display:grid; gap:8px;"></div>
+            <div><button type="button" class="btn btn-sm" data-action="add-test-drive">＋ 試乗車を追加</button></div>
+          </div>
+
+          <label id="purposeOtherWrap" hidden>その他内容（直接入力）
+            <input type="text" id="purposeOtherText" placeholder="例：書類受け取り / 相談" />
+          </label>
+          <div id="maintenanceDetailWrap" class="form-grid" hidden>
+            <label>点検種別
+              <select id="maintenanceType">
+                <option value="">選択してください</option>
+                <option value="車検">車検</option>
+                <option value="12点">12点</option>
+                <option value="6ケア">6ケア</option>
+                <option value="1ケア">1ケア</option>
+                <option value="その他">その他</option>
+              </select>
+            </label>
+            <label id="maintenanceOtherWrap" hidden>点検その他内容
+              <select id="maintenanceOtherType">
+                <option value="">選択してください</option>
+                <option value="タイヤ交換">タイヤ交換</option>
+                <option value="BP">BP</option>
+                <option value="空気圧チェック">空気圧チェック</option>
+                <option value="電池交換">電池交換</option>
+              </select>
+            </label>
+          </div>
         </div>
 
-        <label id="purposeOtherWrap" hidden>その他内容（直接入力）
-          <input type="text" id="purposeOtherText" placeholder="例：書類受け取り / 相談" />
-        </label>
-        <div id="maintenanceDetailWrap" class="form-grid" hidden>
-          <label>点検種別
-            <select id="maintenanceType">
-              <option value="">選択してください</option>
-              <option value="車検">車検</option>
-              <option value="12点">12点</option>
-              <option value="6ケア">6ケア</option>
-              <option value="1ケア">1ケア</option>
-              <option value="その他">その他</option>
-            </select>
+        <div class="form-section">
+          <div class="section-title">来店車種</div>
+          <div class="form-grid">
+            <label>来店車種 <select id="visitorVehicleSelect"></select></label>
+          </div>
+          <div id="manualVehicleWrap" class="form-grid" hidden>
+            <label>メーカー
+              <select id="manualMaker">
+                <option value="">選択してください</option>
+                <option value="トヨタ">トヨタ</option>
+                <option value="日産">日産</option>
+                <option value="ホンダ">ホンダ</option>
+                <option value="マツダ">マツダ</option>
+                <option value="スバル">スバル</option>
+                <option value="スズキ">スズキ</option>
+                <option value="ダイハツ">ダイハツ</option>
+                <option value="三菱">三菱</option>
+                <option value="メルセデス・ベンツ">メルセデス・ベンツ</option>
+                <option value="BMW">BMW</option>
+                <option value="アウディ">アウディ</option>
+                <option value="フォルクスワーゲン">フォルクスワーゲン</option>
+                <option value="その他">その他</option>
+              </select>
+            </label>
+            <label>車種（直接入力） <input type="text" id="manualModel" placeholder="例：プリウス / クラウン" /></label>
+          </div>
+          <div class="plate-grid">
+            <label>支局
+              <select id="plateOfficeSelect">
+                <option value="福井">福井</option>
+                <option value="OTHER">その他（手入力）</option>
+              </select>
+            </label>
+            <label>分類番号 <input type="text" id="plateClass" inputmode="numeric" placeholder="300" /></label>
+            <label>ひらがな <input type="text" id="plateKana" placeholder="あ" /></label>
+            <label>一連指定番号 <input type="text" id="plateNumber" inputmode="numeric" placeholder="12-34" /></label>
+          </div>
+          <label id="plateOfficeCustomWrap" hidden>支局（手入力）
+            <input type="text" id="plateOfficeCustom" placeholder="例：金沢 / 品川" />
           </label>
-          <label id="maintenanceOtherWrap" hidden>点検その他内容
-            <select id="maintenanceOtherType">
-              <option value="">選択してください</option>
-              <option value="タイヤ交換">タイヤ交換</option>
-              <option value="BP">BP</option>
-              <option value="空気圧チェック">空気圧チェック</option>
-              <option value="電池交換">電池交換</option>
-            </select>
-          </label>
+          <label class="check-inline"><input type="checkbox" id="appraisalCheck" /> 査定実施</label>
         </div>
-      </div>
 
-      <div class="form-section">
-        <div class="section-title">来店車種</div>
-        <div class="form-grid">
-          <label>来店車種 <select id="visitorVehicleSelect"></select></label>
+        <div id="appraisalFields" class="form-section" hidden>
+          <div class="section-title">査定実施・CPO判定</div>
+          <div class="form-grid">
+            <label>初度登録 <select id="appraisalYear"></select></label>
+            <label>走行距離 (km) <input type="text" id="appraisalMileage" inputmode="numeric" placeholder="例：35000" /></label>
+          </div>
+          <div id="cpoStatusBox" style="font-size:13px; font-weight:700;"></div>
         </div>
-        <div id="manualVehicleWrap" class="form-grid" hidden>
-          <label>メーカー
-            <select id="manualMaker">
-              <option value="">選択してください</option>
-              <option value="トヨタ">トヨタ</option>
-              <option value="日産">日産</option>
-              <option value="ホンダ">ホンダ</option>
-              <option value="マツダ">マツダ</option>
-              <option value="スバル">スバル</option>
-              <option value="スズキ">スズキ</option>
-              <option value="ダイハツ">ダイハツ</option>
-              <option value="三菱">三菱</option>
-              <option value="メルセデス・ベンツ">メルセデス・ベンツ</option>
-              <option value="BMW">BMW</option>
-              <option value="アウディ">アウディ</option>
-              <option value="フォルクスワーゲン">フォルクスワーゲン</option>
-              <option value="その他">その他</option>
-            </select>
-          </label>
-          <label>車種（直接入力） <input type="text" id="manualModel" placeholder="例：プリウス / クラウン" /></label>
-        </div>
-        <div class="plate-grid">
-          <label>支局
-            <select id="plateOfficeSelect">
-              <option value="福井">福井</option>
-              <option value="OTHER">その他（手入力）</option>
-            </select>
-          </label>
-          <label>分類番号 <input type="text" id="plateClass" inputmode="numeric" placeholder="300" /></label>
-          <label>ひらがな <input type="text" id="plateKana" placeholder="あ" /></label>
-          <label>一連指定番号 <input type="text" id="plateNumber" inputmode="numeric" placeholder="12-34" /></label>
-        </div>
-        <label id="plateOfficeCustomWrap" hidden>支局（手入力）
-          <input type="text" id="plateOfficeCustom" placeholder="例：金沢 / 品川" />
-        </label>
-        <label class="check-inline"><input type="checkbox" id="appraisalCheck" /> 査定実施</label>
-      </div>
 
-      <div id="appraisalFields" class="form-section" hidden>
-        <div class="section-title">査定実施・CPO判定</div>
-        <div class="form-grid">
-          <label>初度登録 <select id="appraisalYear"></select></label>
-          <label>走行距離 (km) <input type="text" id="appraisalMileage" inputmode="numeric" placeholder="例：35000" /></label>
+        <div class="form-section">
+          <div class="section-title">ステータス・メモ</div>
+          <div class="form-grid">
+            <label>ステータス
+              <select id="visitorStatus">
+                <option value="">来店前（ブランク）</option>
+                <option value="滞在中">滞在中</option>
+                <option value="外出">外出</option>
+                <option value="退店">退店</option>
+              </select>
+            </label>
+            <label id="checkoutTimeWrap" hidden>退店時間 <input type="time" id="checkoutTime" /></label>
+          </div>
+          <div id="outingFields" class="form-grid" hidden>
+            <label>外出方法
+              <select id="outingMethod">
+                <option value="">選択してください</option>
+                <option value="代車">代車</option>
+                <option value="徒歩">徒歩</option>
+                <option value="送迎">送迎</option>
+              </select>
+            </label>
+            <label>戻り予定日 <input type="date" id="returnDate" /></label>
+            <label>戻り予定時間 <input type="time" id="returnTime" /></label>
+            <label id="loanerTypeWrap" hidden>代車区分
+              <select id="loanerType">
+                <option value="">選択してください</option>
+                <option value="サービス代車">サービス代車</option>
+                <option value="試乗車">試乗車</option>
+                <option value="レンタカー">レンタカー</option>
+              </select>
+            </label>
+            <label id="serviceLoanerWrap" hidden>サービス代車 <select id="serviceLoanerModel"></select></label>
+            <label id="demoLoanerWrap" hidden>試乗車 <select id="demoLoanerModel"></select></label>
+            <label id="rentalLoanerWrap" hidden>レンタカー車種（手入力） <input type="text" id="rentalLoanerModel" placeholder="例：ヤリス / アクア" /></label>
+          </div>
+          <label>備考・引き継ぎメモ <textarea id="visitorMemo" rows="2" placeholder="例：お飲み物希望、待ち時間案内済み など"></textarea></label>
         </div>
-        <div id="cpoStatusBox" style="font-size:13px; font-weight:700;"></div>
-      </div>
-
-      <div class="form-section">
-        <div class="section-title">ステータス・メモ</div>
-        <div class="form-grid">
-          <label>ステータス
-            <select id="visitorStatus">
-              <option value="">来店前（ブランク）</option>
-              <option value="滞在中">滞在中</option>
-              <option value="外出">外出</option>
-              <option value="退店">退店</option>
-            </select>
-          </label>
-          <label id="checkoutTimeWrap" hidden>退店時間 <input type="time" id="checkoutTime" /></label>
-        </div>
-        <div id="outingFields" class="form-grid" hidden>
-          <label>外出方法
-            <select id="outingMethod">
-              <option value="">選択してください</option>
-              <option value="代車">代車</option>
-              <option value="徒歩">徒歩</option>
-              <option value="送迎">送迎</option>
-            </select>
-          </label>
-          <label>戻り予定日 <input type="date" id="returnDate" /></label>
-          <label>戻り予定時間 <input type="time" id="returnTime" /></label>
-          <label id="loanerTypeWrap" hidden>代車区分
-            <select id="loanerType">
-              <option value="">選択してください</option>
-              <option value="サービス代車">サービス代車</option>
-              <option value="試乗車">試乗車</option>
-              <option value="レンタカー">レンタカー</option>
-            </select>
-          </label>
-          <label id="serviceLoanerWrap" hidden>サービス代車 <select id="serviceLoanerModel"></select></label>
-          <label id="demoLoanerWrap" hidden>試乗車 <select id="demoLoanerModel"></select></label>
-          <label id="rentalLoanerWrap" hidden>レンタカー車種（手入力） <input type="text" id="rentalLoanerModel" placeholder="例：ヤリス / アクア" /></label>
-        </div>
-        <label>備考・引き継ぎメモ <textarea id="visitorMemo" rows="2" placeholder="例：お飲み物希望、待ち時間案内済み など"></textarea></label>
       </div>
 
       <div style="display:flex; justify-content:space-between; gap:8px;">
@@ -1217,6 +1240,17 @@
       };
       const isLogIncomplete = (l) => l.type === 'out' && (!String(l.staff || '').trim() || !String(l.partner || '').trim());
 
+      function preserveVisitorModalScroll(fn) {
+        const bd = document.getElementById('visitorModalBackdrop');
+        const prevScrollTop = bd && !bd.hidden ? bd.scrollTop : null;
+        fn();
+        if (prevScrollTop !== null) {
+          requestAnimationFrame(() => {
+            if (!bd.hidden) bd.scrollTop = prevScrollTop;
+          });
+        }
+      }
+
       function renderSubnavs(activeView) {
         SUBNAV_ITEMS.forEach((item) => {
           const el = document.getElementById(`subnav-${item.view}`);
@@ -1329,7 +1363,7 @@
       function syncSurveyUi() {
         const done = Boolean(document.getElementById('surveyDoneCheck')?.checked);
         const wrap = document.getElementById('surveyDetailWrap');
-        if (wrap) { wrap.hidden = !done; wrap.style.display = done ? '' : 'none'; }
+        if (wrap) wrap.hidden = !done;
         const hint = document.getElementById('surveyHintBox');
         if (!hint) return;
         const hasMaint = state.selectedPurposes.includes('点検');
@@ -1341,44 +1375,38 @@
 
       function syncScheduledCustomUi() {
         const wrap = document.getElementById('scheduledCustomWrap');
-        const show = document.getElementById('visitorScheduledSlot')?.value === 'CUSTOM';
-        wrap.hidden = !show; wrap.style.display = show ? '' : 'none';
+        wrap.hidden = document.getElementById('visitorScheduledSlot')?.value !== 'CUSTOM';
       }
       function renderPurposeChips() {
         document.querySelectorAll('#purposeChips .chip').forEach((btn) => btn.classList.toggle('active', state.selectedPurposes.includes(btn.dataset.purpose)));
         const tdWrap = document.getElementById('testDriveWrap');
         const hasTd = state.selectedPurposes.includes('試乗');
-        tdWrap.hidden = !hasTd; tdWrap.style.display = hasTd ? 'grid' : 'none';
+        tdWrap.hidden = !hasTd;
         if (hasTd) renderTestDriveList();
         const otherWrap = document.getElementById('purposeOtherWrap');
-        const hasOther = state.selectedPurposes.includes('その他');
-        otherWrap.hidden = !hasOther; otherWrap.style.display = hasOther ? '' : 'none';
+        otherWrap.hidden = !state.selectedPurposes.includes('その他');
         const maintWrap = document.getElementById('maintenanceDetailWrap');
-        const hasMaint = state.selectedPurposes.includes('点検');
-        maintWrap.hidden = !hasMaint; maintWrap.style.display = hasMaint ? '' : 'none';
+        maintWrap.hidden = !state.selectedPurposes.includes('点検');
         syncMaintenanceOtherUi();
         syncSurveyUi();
       }
       function syncMaintenanceOtherUi() {
         const otherWrap = document.getElementById('maintenanceOtherWrap');
-        const show = document.getElementById('maintenanceType')?.value === 'その他';
-        otherWrap.hidden = !show; otherWrap.style.display = show ? '' : 'none';
+        otherWrap.hidden = document.getElementById('maintenanceType')?.value !== 'その他';
       }
       function syncVehicleUi() {
         const wrap = document.getElementById('manualVehicleWrap');
-        const show = document.getElementById('visitorVehicleSelect')?.value === 'OTHER';
-        wrap.hidden = !show; wrap.style.display = show ? '' : 'none';
+        wrap.hidden = document.getElementById('visitorVehicleSelect')?.value !== 'OTHER';
         evaluateCpo();
       }
       function syncPlateOfficeUi() {
         const wrap = document.getElementById('plateOfficeCustomWrap');
-        const show = document.getElementById('plateOfficeSelect')?.value === 'OTHER';
-        wrap.hidden = !show; wrap.style.display = show ? '' : 'none';
+        wrap.hidden = document.getElementById('plateOfficeSelect')?.value !== 'OTHER';
       }
       function evaluateCpo() {
         const checked = Boolean(document.getElementById('appraisalCheck')?.checked);
         const fields = document.getElementById('appraisalFields');
-        fields.hidden = !checked; fields.style.display = checked ? '' : 'none';
+        fields.hidden = !checked;
         const box = document.getElementById('cpoStatusBox');
         if (!checked) { box.textContent = ''; return { eligible: false, label: '' }; }
         const isLexus = (document.getElementById('visitorVehicleSelect')?.value || '').startsWith('LEXUS:');
@@ -1398,21 +1426,19 @@
         const outingFields = document.getElementById('outingFields');
         const checkoutWrap = document.getElementById('checkoutTimeWrap');
         const checkoutInput = document.getElementById('checkoutTime');
-        outingFields.hidden = status !== '外出'; outingFields.style.display = status === '外出' ? '' : 'none';
-        checkoutWrap.hidden = status !== '退店'; checkoutWrap.style.display = status === '退店' ? '' : 'none';
+        outingFields.hidden = status !== '外出';
+        checkoutWrap.hidden = status !== '退店';
         if (status === '退店' && autoFillCheckout && !checkoutInput.value) checkoutInput.value = nowTimeHHMM();
         syncOutingLoanerUi();
       }
       function syncOutingLoanerUi() {
         const method = document.getElementById('outingMethod')?.value || '';
         const showLoaner = method === '代車';
-        const ltWrap = document.getElementById('loanerTypeWrap');
-        ltWrap.hidden = !showLoaner; ltWrap.style.display = showLoaner ? '' : 'none';
+        document.getElementById('loanerTypeWrap').hidden = !showLoaner;
         const lType = showLoaner ? (document.getElementById('loanerType')?.value || '') : '';
-        const toggle = (id, cond) => { const el = document.getElementById(id); el.hidden = !cond; el.style.display = cond ? '' : 'none'; };
-        toggle('serviceLoanerWrap', lType === 'サービス代車');
-        toggle('demoLoanerWrap', lType === '試乗車');
-        toggle('rentalLoanerWrap', lType === 'レンタカー');
+        document.getElementById('serviceLoanerWrap').hidden = lType !== 'サービス代車';
+        document.getElementById('demoLoanerWrap').hidden = lType !== '試乗車';
+        document.getElementById('rentalLoanerWrap').hidden = lType !== 'レンタカー';
       }
 
       function openVisitorModal(record = null) {
@@ -1429,8 +1455,10 @@
         document.getElementById('visitorTime').value = record?.visitTime || '';
         document.getElementById('visitorName').value = record?.name || '';
         document.getElementById('customerType').value = record?.customerType || '';
-        document.getElementById('guestMale').value = record?.guestMale ?? 0;
-        document.getElementById('guestFemale').value = record?.guestFemale ?? 0;
+        document.getElementById('guestMale').value =
+          record?.guestMale !== undefined && record?.guestMale !== null && record?.guestMale !== '' ? record.guestMale : '';
+        document.getElementById('guestFemale').value =
+          record?.guestFemale !== undefined && record?.guestFemale !== null && record?.guestFemale !== '' ? record.guestFemale : '';
         document.getElementById('scMetCheck').checked = Boolean(record?.scMet);
         document.getElementById('surveyDoneCheck').checked = Boolean(record?.surveyDone);
         document.getElementById('surveyType').value = record?.surveyType || 'Tアカアンケート';
@@ -1878,7 +1906,11 @@
           el.style.display = match ? 'block' : 'none';
         });
         if (viewName !== 'home') renderSubnavs(viewName);
-        renderAll();
+        renderHome();
+        if (viewName === 'reception') renderVisitors();
+        else if (viewName === 'summary') renderSummary();
+        else if (viewName === 'gifts') renderGifts();
+        else if (viewName === 'bookings') renderBookings();
         window.scrollTo({ top: 0, behavior: 'instant' });
       }
 
@@ -1895,11 +1927,13 @@
 
         const pb = target.closest('[data-purpose]');
         if (pb) {
-          const p = pb.dataset.purpose;
-          state.selectedPurposes = state.selectedPurposes.includes(p)
-            ? state.selectedPurposes.filter((x) => x !== p)
-            : [...state.selectedPurposes, p];
-          renderPurposeChips();
+          preserveVisitorModalScroll(() => {
+            const p = pb.dataset.purpose;
+            state.selectedPurposes = state.selectedPurposes.includes(p)
+              ? state.selectedPurposes.filter((x) => x !== p)
+              : [...state.selectedPurposes, p];
+            renderPurposeChips();
+          });
           return;
         }
 
@@ -1918,8 +1952,8 @@
         else if (act === 'set-status') updateStatusInline(ab.dataset.id, ab.dataset.status ?? '');
         else if (act === 'toggle-detail') { state.expandedIds[ab.dataset.key] = !state.expandedIds[ab.dataset.key]; renderVisitors(); }
         else if (act === 'edit-visitor') { const r = loadJson(STORAGE_KEYS.data, []).find((x) => x.id === ab.dataset.id); if (r) openVisitorModal(r); }
-        else if (act === 'add-test-drive') { state.testDriveModels.push(''); renderTestDriveList(); }
-        else if (act === 'remove-test-drive') { state.testDriveModels.splice(Number(ab.dataset.index), 1); renderTestDriveList(); }
+        else if (act === 'add-test-drive') preserveVisitorModalScroll(() => { state.testDriveModels.push(''); renderTestDriveList(); });
+        else if (act === 'remove-test-drive') preserveVisitorModalScroll(() => { state.testDriveModels.splice(Number(ab.dataset.index), 1); renderTestDriveList(); });
         else if (act === 'set-summary-period') { state.summaryPeriod = ab.dataset.period; renderSummary(); }
         else if (act === 'set-gift-tab') { state.giftTab = ab.dataset.tab; renderGifts(); }
         else if (act === 'open-gift-item-modal') openGiftItemModal(ab.dataset.id || null);
@@ -1957,13 +1991,13 @@
         const t = e.target;
         if (!(t instanceof Element)) return;
         if (t.matches('.test-drive-select')) state.testDriveModels[Number(t.dataset.index)] = t.value;
-        else if (t.id === 'surveyDoneCheck' || t.id === 'maintenanceType') syncSurveyUi();
-        else if (t.id === 'visitorScheduledSlot') syncScheduledCustomUi();
-        else if (t.id === 'visitorVehicleSelect') syncVehicleUi();
-        else if (t.id === 'plateOfficeSelect') syncPlateOfficeUi();
-        else if (t.id === 'appraisalCheck' || t.id === 'appraisalYear' || t.id === 'appraisalMileage') evaluateCpo();
-        else if (t.id === 'visitorStatus') syncStatusUi(true);
-        else if (t.id === 'outingMethod' || t.id === 'loanerType') syncOutingLoanerUi();
+        else if (t.id === 'surveyDoneCheck' || t.id === 'maintenanceType') preserveVisitorModalScroll(syncSurveyUi);
+        else if (t.id === 'visitorScheduledSlot') preserveVisitorModalScroll(syncScheduledCustomUi);
+        else if (t.id === 'visitorVehicleSelect') preserveVisitorModalScroll(syncVehicleUi);
+        else if (t.id === 'plateOfficeSelect') preserveVisitorModalScroll(syncPlateOfficeUi);
+        else if (t.id === 'appraisalCheck' || t.id === 'appraisalYear' || t.id === 'appraisalMileage') preserveVisitorModalScroll(evaluateCpo);
+        else if (t.id === 'visitorStatus') preserveVisitorModalScroll(() => syncStatusUi(true));
+        else if (t.id === 'outingMethod' || t.id === 'loanerType') preserveVisitorModalScroll(syncOutingLoanerUi);
         else if (t.matches('#filterDate, #filterSc, #filterServiceStaff, #filterStatus')) renderVisitors();
         else if (t.id === 'bookingFilterVehicle') renderBookings();
       });
